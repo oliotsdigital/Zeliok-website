@@ -24,7 +24,6 @@ type HomeTab = "services" | "offers" | "zelioverse";
 export default function Home() {
   const {
     openConsultation,
-    openSolutionFinder,
     openServiceDetail,
     openStory,
     likedPosts,
@@ -159,41 +158,9 @@ export default function Home() {
             </p>
             <p className="font-semibold sm:font-medium">{BRAND_INFO.acronym}</p>
             <p className="ig-text-secondary">{BRAND_INFO.description}</p>
-            <div className="pt-1 flex flex-wrap items-center justify-start gap-3">
-              <button
-                type="button"
-                onClick={openSolutionFinder}
-                className="inline-flex items-center gap-1.5 text-[#0095F6] hover:underline font-semibold text-xs sm:text-sm cursor-pointer"
-              >
-                <Icon name="search" className="w-3.5 h-3.5" />
-                <span>Launch AI Solution Architect</span>
-              </button>
-              <span className="ig-text-muted">·</span>
-              <Link
-                href="/about"
-                className="text-xs font-semibold ig-text-secondary hover:text-[#0095F6] hover:underline"
-              >
-                About ZELIOK →
-              </Link>
-            </div>
           </div>
         </div>
       </section>
-
-      {/* ==================== MOBILE DASHBOARD CALLOUT CARD ==================== */}
-      <button
-        type="button"
-        onClick={openSolutionFinder}
-        className="w-full md:hidden rounded-xl ig-surface px-4 py-3 mb-3 flex items-center justify-between text-left transition-colors cursor-pointer"
-      >
-        <div>
-          <div className="text-xs font-semibold">AI Solution Architect</div>
-          <div className="text-[11px] ig-text-secondary">
-            Scope custom AI agents, workflows &amp; SaaS tools.
-          </div>
-        </div>
-        <span className="w-2 h-2 rounded-full bg-[#0095F6] shrink-0" />
-      </button>
 
       {/* ==================== WIDE ACTION BUTTONS ==================== */}
       <section className="grid grid-cols-2 gap-2 sm:gap-3 mb-5 md:mb-8 max-w-3xl mx-auto">
