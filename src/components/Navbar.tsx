@@ -301,21 +301,18 @@ export function Navbar() {
         </button>
       )}
 
-      {/* ==================== MOBILE BOTTOM NAVIGATION BAR ==================== */}
+      {/* ==================== MOBILE FLOATING PILL NAVIGATION BAR ==================== */}
       <nav
         aria-label="Mobile navigation"
-        className="md:hidden fixed bottom-0 left-0 right-0 z-40 h-13 border-t ig-border flex items-center justify-around px-2 ig-primary"
+        className="md:hidden fixed bottom-3 left-3 right-3 z-40 h-14 rounded-full border ig-border backdrop-blur-xl shadow-2xl flex items-center justify-around px-3"
+        style={{
+          backgroundColor: "color-mix(in srgb, var(--bg-elevated) 84%, transparent)",
+        }}
       >
         <Link href="/" className="p-2" aria-label="Overview">
           <Icon
             name="home"
             className={`w-6 h-6 ${pathname === "/" ? "text-[#0095F6]" : ""}`}
-          />
-        </Link>
-        <Link href="/services" className="p-2" aria-label="Services">
-          <Icon
-            name="grid"
-            className={`w-6 h-6 ${pathname.startsWith("/services") ? "text-[#0095F6]" : ""}`}
           />
         </Link>
         <Link href="/products" className="p-2" aria-label="Zelioverse">
@@ -324,13 +321,30 @@ export function Navbar() {
             className={`w-6 h-6 ${pathname.startsWith("/products") ? "text-[#0095F6]" : ""}`}
           />
         </Link>
-        <Link href="/solutions" className="p-2" aria-label="Solutions">
-          <Icon
-            name="zap"
-            className={`w-6 h-6 ${pathname.startsWith("/solutions") ? "text-[#0095F6]" : ""}`}
-          />
-        </Link>
-        <Link href="/contact" className="p-1.5" aria-label="Contact ZELIOK">
+        <button
+          type="button"
+          onClick={() => openConsultation("Direct Message — ZELIOK Architects")}
+          className="p-2 relative cursor-pointer"
+          aria-label="Messages"
+        >
+          <Icon name="send" className="w-6 h-6" />
+          <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#FF3040]" />
+        </button>
+        <button
+          type="button"
+          onClick={openSolutionFinder}
+          className="p-2 cursor-pointer"
+          aria-label="AI Solution Architect"
+        >
+          <Icon name="search" className="w-6 h-6" />
+        </button>
+        <Link
+          href="/services"
+          className={`p-1 rounded-full ${
+            pathname.startsWith("/services") ? "ig-surface" : ""
+          }`}
+          aria-label="Services Directory"
+        >
           <div className="w-7 h-7 rounded-full story-ring-zeliok p-[2px]">
             <div className="w-full h-full rounded-full ig-primary flex items-center justify-center p-0.5">
               <ZeliokMark className="w-4 h-4" />

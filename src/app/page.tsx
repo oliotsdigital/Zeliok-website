@@ -51,83 +51,119 @@ export default function Home() {
   };
 
   return (
-    <main id="top" className="max-w-[935px] mx-auto px-4 sm:px-6 pt-6 md:pt-10 pb-10">
+    <main id="top" className="max-w-[935px] mx-auto px-4 sm:px-6 pt-4 md:pt-10 pb-24 md:pb-10">
       {/* ==================== PROFILE HEADER SECTION ==================== */}
-      <section className="flex flex-col md:flex-row items-start md:items-center gap-6 md:gap-14 mb-7">
-        {/* Avatar + Floating Note Bubble */}
-        <div className="relative flex flex-col items-center md:ml-6 shrink-0 self-center md:self-start mt-3 md:mt-2">
-          {/* Floating Note Bubble (Clickable to cycle ZELIOK quotes) */}
-          <button
-            type="button"
-            onClick={() => setNoteIdx((i) => (i + 1) % PROFILE_NOTES.length)}
-            title="Click to cycle live status note"
-            className="note-bubble relative z-10 -mb-3 px-3.5 py-2 rounded-2xl text-xs font-medium max-w-[190px] text-left leading-snug hover:scale-[1.03] active:scale-95 transition-transform cursor-pointer"
-          >
-            <span className="block">{PROFILE_NOTES[noteIdx]}</span>
-          </button>
+      <section className="flex flex-col md:flex-row items-stretch md:items-center gap-4 md:gap-14 mb-4 md:mb-7">
+        {/* Mobile Top Row (Avatar Left + Name & Stats Right) / Desktop Avatar Column */}
+        <div className="flex items-center gap-4 md:contents">
+          {/* Avatar + Floating Note Bubble */}
+          <div className="relative flex flex-col items-start md:items-center md:ml-6 shrink-0 mt-2 md:mt-2">
+            {/* Floating Note Bubble (Clickable to cycle ZELIOK quotes) */}
+            <button
+              type="button"
+              onClick={() => setNoteIdx((i) => (i + 1) % PROFILE_NOTES.length)}
+              title="Click to cycle live status note"
+              className="note-bubble relative z-10 -mb-3 px-2.5 py-1.5 sm:px-3.5 sm:py-2 rounded-2xl text-[11px] sm:text-xs font-medium max-w-[132px] sm:max-w-[190px] text-left leading-snug hover:scale-[1.03] active:scale-95 transition-transform cursor-pointer"
+            >
+              <span className="block truncate sm:whitespace-normal">{PROFILE_NOTES[noteIdx]}</span>
+            </button>
 
-          {/* Circular Avatar with Gradient Story Ring + Official ZELIOK Logo */}
-          <button
-            type="button"
-            onClick={() => openStory(0)}
-            aria-label="View ZELIOK capability highlights"
-            className="story-ring-zeliok rounded-full p-[3.5px] cursor-pointer hover:scale-[1.02] transition-transform focus:outline-none"
-          >
-            <div className="w-24 h-24 sm:w-32 sm:h-32 md:w-[148px] md:h-[148px] rounded-full p-1 ig-primary">
-              <div className="w-full h-full rounded-full bg-[#0B0F14] flex items-center justify-center relative overflow-hidden border border-white/10 px-3 sm:px-4">
-                <ZeliokLogo adaptive={false} className="w-full h-auto" />
+            {/* Circular Avatar with Gradient Story Ring + Official ZELIOK Logo */}
+            <button
+              type="button"
+              onClick={() => openStory(0)}
+              aria-label="View ZELIOK capability highlights"
+              className="relative story-ring-zeliok rounded-full p-[3px] md:p-[3.5px] cursor-pointer hover:scale-[1.02] transition-transform focus:outline-none"
+            >
+              <div className="w-20 h-20 sm:w-32 sm:h-32 md:w-[148px] md:h-[148px] rounded-full p-[3px] md:p-1 ig-primary">
+                <div className="w-full h-full rounded-full bg-[#0B0F14] flex items-center justify-center relative overflow-hidden border border-white/10 px-2.5 sm:px-4">
+                  <ZeliokLogo adaptive={false} className="w-full h-auto" />
+                </div>
+              </div>
+              <span
+                aria-hidden="true"
+                className="md:hidden absolute bottom-0 right-0 w-6 h-6 rounded-full bg-[var(--text-primary)] text-[var(--bg-primary)] border-2 border-[var(--bg-primary)] flex items-center justify-center text-sm font-bold leading-none"
+              >
+                +
+              </span>
+            </button>
+          </div>
+
+          {/* Mobile Right Column: Title + Verified + 3-Col Stats */}
+          <div className="flex-1 min-w-0 md:hidden pt-3">
+            <div className="flex items-center gap-1.5 mb-2">
+              <span className="font-bold text-sm truncate">
+                {BRAND_INFO.name} | AI &amp; Software
+              </span>
+              <VerifiedBadge className="w-4 h-4 text-[#0095F6] shrink-0" />
+            </div>
+
+            <div className="grid grid-cols-3 gap-2 text-left">
+              <div>
+                <div className="font-bold text-sm leading-tight">
+                  {GRID_SERVICE_POSTS.length}
+                </div>
+                <div className="text-[11px] ig-text-secondary">services</div>
+              </div>
+              <div>
+                <div className="font-bold text-sm leading-tight">40+</div>
+                <div className="text-[11px] ig-text-secondary">happy clients</div>
+              </div>
+              <div>
+                <div className="font-bold text-sm leading-tight">100%</div>
+                <div className="text-[11px] ig-text-secondary">commitment</div>
               </div>
             </div>
-          </button>
+          </div>
         </div>
 
-        {/* Profile Bio & Stats Column */}
+        {/* Profile Bio & Desktop Stats Column */}
         <div className="flex-1 w-full">
-          {/* Handle + Verified Badge */}
-          <div className="flex flex-wrap items-center justify-center md:justify-start gap-2.5 mb-2">
+          {/* Desktop Handle + Verified Badge */}
+          <div className="hidden md:flex flex-wrap items-center justify-start gap-2.5 mb-2">
             <h1 className="text-xl sm:text-2xl font-bold tracking-tight">
               {BRAND_INFO.handle}
             </h1>
             <VerifiedBadge className="w-5 h-5 text-[#0095F6]" />
           </div>
 
-          {/* Display Title */}
-          <div className="text-center md:text-left mb-3">
-            <p className="font-semibold text-sm sm:text-[15px]">
+          {/* Desktop Display Title */}
+          <div className="hidden md:block text-left mb-3">
+            <p className="font-semibold text-[15px]">
               {BRAND_INFO.name}{" "}
               <span className="ig-text-muted font-normal mx-1">|</span>{" "}
               AI-First Digital Transformation Partner
             </p>
           </div>
 
-          {/* Stats Row */}
-          <div className="flex items-center justify-around md:justify-start gap-4 sm:gap-8 py-2.5 md:py-1 mb-3 border-y md:border-y-0 ig-border text-sm sm:text-[15px]">
-            <div className="text-center md:text-left">
-              <span className="font-bold">{SERVICES_MEGA_MENU.length}</span>{" "}
-              <span className="ig-text-secondary">service pillars</span>
+          {/* Desktop Stats Row */}
+          <div className="hidden md:flex items-center justify-start gap-8 py-1 mb-3 text-[15px]">
+            <div>
+              <span className="font-bold">{GRID_SERVICE_POSTS.length}</span>{" "}
+              <span className="ig-text-secondary">services</span>
             </div>
-            <div className="text-center md:text-left">
-              <span className="font-bold">{ZELIOVERSE_PRODUCTS.length}</span>{" "}
-              <span className="ig-text-secondary">Zelioverse apps</span>
+            <div>
+              <span className="font-bold">40+</span>{" "}
+              <span className="ig-text-secondary">happy clients</span>
             </div>
-            <div className="text-center md:text-left">
+            <div>
               <span className="font-bold">100%</span>{" "}
-              <span className="ig-text-secondary">IP &amp; VPC control</span>
+              <span className="ig-text-secondary">commitment</span>
             </div>
           </div>
 
-          {/* Bio Text */}
-          <div className="text-sm leading-relaxed space-y-1 text-center md:text-left max-w-xl mx-auto md:mx-0">
+          {/* Bio Text (Left-aligned on Mobile & Desktop) */}
+          <div className="text-xs sm:text-sm leading-relaxed space-y-1 text-left max-w-xl">
             <p className="ig-text-muted text-xs font-medium">
               AI &amp; Software Infrastructure
             </p>
-            <p className="font-medium">{BRAND_INFO.acronym}</p>
+            <p className="font-semibold sm:font-medium">{BRAND_INFO.acronym}</p>
             <p className="ig-text-secondary">{BRAND_INFO.description}</p>
-            <div className="pt-1 flex flex-wrap items-center justify-center md:justify-start gap-3">
+            <div className="pt-1 flex flex-wrap items-center justify-start gap-3">
               <button
                 type="button"
                 onClick={openSolutionFinder}
-                className="inline-flex items-center gap-1.5 text-[#0095F6] hover:underline font-semibold text-sm cursor-pointer"
+                className="inline-flex items-center gap-1.5 text-[#0095F6] hover:underline font-semibold text-xs sm:text-sm cursor-pointer"
               >
                 <Icon name="search" className="w-3.5 h-3.5" />
                 <span>Launch AI Solution Architect</span>
@@ -144,12 +180,27 @@ export default function Home() {
         </div>
       </section>
 
+      {/* ==================== MOBILE DASHBOARD CALLOUT CARD ==================== */}
+      <button
+        type="button"
+        onClick={openSolutionFinder}
+        className="w-full md:hidden rounded-xl ig-surface px-4 py-3 mb-3 flex items-center justify-between text-left transition-colors cursor-pointer"
+      >
+        <div>
+          <div className="text-xs font-semibold">AI Solution Architect</div>
+          <div className="text-[11px] ig-text-secondary">
+            Scope custom AI agents, workflows &amp; SaaS tools.
+          </div>
+        </div>
+        <span className="w-2 h-2 rounded-full bg-[#0095F6] shrink-0" />
+      </button>
+
       {/* ==================== WIDE ACTION BUTTONS ==================== */}
-      <section className="grid grid-cols-2 gap-2.5 sm:gap-3 mb-8 max-w-3xl mx-auto">
+      <section className="grid grid-cols-2 gap-2 sm:gap-3 mb-5 md:mb-8 max-w-3xl mx-auto">
         <button
           type="button"
           onClick={() => openConsultation("Strategy Call — ZELIOK Discovery")}
-          className="py-2.5 px-4 rounded-xl bg-[#0095F6] hover:bg-[#1877F2] text-white font-semibold text-sm transition-all active:scale-[0.99] shadow-sm flex items-center justify-center gap-2 cursor-pointer"
+          className="py-2 md:py-2.5 px-4 rounded-lg md:rounded-xl bg-[#0095F6] hover:bg-[#1877F2] text-white font-semibold text-xs sm:text-sm transition-all active:scale-[0.99] shadow-sm flex items-center justify-center gap-2 cursor-pointer"
         >
           <span>Get a Consultation</span>
         </button>
@@ -159,30 +210,30 @@ export default function Home() {
             setActiveTab("offers");
             document.getElementById("contentTabs")?.scrollIntoView({ behavior: "smooth" });
           }}
-          className="py-2.5 px-4 rounded-xl ig-surface font-semibold text-sm transition-all active:scale-[0.99] flex items-center justify-center gap-2 cursor-pointer"
+          className="py-2 md:py-2.5 px-4 rounded-lg md:rounded-xl ig-surface font-semibold text-xs sm:text-sm transition-all active:scale-[0.99] flex items-center justify-center gap-2 cursor-pointer"
         >
           <span>Explore Offers</span>
         </button>
       </section>
 
       {/* ==================== STORY HIGHLIGHTS ROW ==================== */}
-      <section aria-label="Capability highlights" className="mb-8">
-        <div className="flex items-center justify-start sm:justify-center gap-4 sm:gap-7 overflow-x-auto no-scrollbar py-2 px-1">
+      <section aria-label="Capability highlights" className="mb-4 md:mb-8">
+        <div className="flex items-center justify-start sm:justify-center gap-4 sm:gap-7 overflow-x-auto no-scrollbar py-2 px-0.5">
           {STORY_HIGHLIGHTS.map((h, idx) => (
             <button
               type="button"
               key={h.id}
               onClick={() => openStory(idx)}
-              className="flex flex-col items-center gap-2 shrink-0 group cursor-pointer focus:outline-none"
+              className="flex flex-col items-center gap-1.5 sm:gap-2 shrink-0 group cursor-pointer focus:outline-none"
             >
-              <div className="story-ring rounded-full p-[2.5px] group-hover:scale-105 transition-transform">
-                <div className="w-16 h-16 sm:w-[74px] sm:h-[74px] rounded-full p-[3px] ig-primary">
+              <div className="story-ring rounded-full p-[2px] sm:p-[2.5px] group-hover:scale-105 transition-transform">
+                <div className="w-15 h-15 sm:w-[74px] sm:h-[74px] rounded-full p-[3px] ig-primary">
                   <div className="w-full h-full rounded-full ig-surface flex items-center justify-center text-[#0095F6]">
                     <Icon name={h.icon} className="w-6 h-6 sm:w-7 sm:h-7" />
                   </div>
                 </div>
               </div>
-              <span className="text-xs font-medium tracking-tight max-w-[78px] truncate">
+              <span className="text-[11px] sm:text-xs font-medium tracking-tight max-w-[74px] truncate">
                 {h.title}
               </span>
             </button>
@@ -195,7 +246,7 @@ export default function Home() {
         id="contentTabs"
         role="tablist"
         aria-label="ZELIOK portfolio views"
-        className="border-t ig-border flex items-center justify-around sm:justify-center sm:gap-16"
+        className="border-b sm:border-b-0 sm:border-t ig-border flex items-center justify-around sm:justify-center sm:gap-16 -mx-4 sm:mx-0"
       >
         {[
           { id: "services" as HomeTab, label: "Services", icon: "grid" },
@@ -209,18 +260,19 @@ export default function Home() {
               key={tab.id}
               id={`tab-${tab.id}`}
               role="tab"
+              aria-label={tab.label}
               aria-selected={selected}
               tabIndex={selected ? 0 : -1}
               onClick={() => setActiveTab(tab.id)}
               onKeyDown={(e) => handleTabKeyDown(e, idx)}
-              className={`flex items-center gap-2 py-3.5 px-3 sm:px-4 border-t-2 -mt-[1px] text-xs font-semibold tracking-widest uppercase transition-all cursor-pointer ${
+              className={`flex-1 sm:flex-initial flex items-center justify-center gap-2 py-3 sm:py-3.5 px-3 sm:px-4 border-b-2 sm:border-b-0 sm:border-t-2 sm:-mt-[1px] text-xs font-semibold tracking-widest uppercase transition-all cursor-pointer ${
                 selected
                   ? "border-current ig-text-primary"
                   : "border-transparent ig-text-muted hover:opacity-80"
               }`}
             >
-              <Icon name={tab.icon} className="w-4 h-4 shrink-0" />
-              <span>{tab.label}</span>
+              <Icon name={tab.icon} className="w-5 h-5 sm:w-4 sm:h-4 shrink-0" />
+              <span className="hidden sm:inline">{tab.label}</span>
             </button>
           );
         })}
@@ -231,22 +283,22 @@ export default function Home() {
         role="tabpanel"
         aria-labelledby="tab-services"
         hidden={activeTab !== "services"}
-        className="pt-2"
+        className="pt-0.5 sm:pt-2"
       >
-        <div className="flex items-center justify-between gap-2 mb-3 px-1">
+        <div className="hidden sm:flex items-center justify-between gap-2 mb-3 px-1">
           <span className="text-[11px] ig-text-muted font-mono">
             CLICK ANY SERVICE TO INSPECT CAPABILITIES &amp; DELIVERABLES
           </span>
           <Link
             href="/services"
-            className="text-xs font-medium text-[#0095F6] hover:underline hidden sm:inline"
+            className="text-xs font-medium text-[#0095F6] hover:underline"
           >
             Full 7-Category Directory →
           </Link>
         </div>
 
-        {/* 3x3 Grid */}
-        <div className="grid grid-cols-3 gap-1 sm:gap-4">
+        {/* 3x3 Grid (Edge-to-edge 3:4 portrait on mobile like screenshot, rounded square on desktop) */}
+        <div className="grid grid-cols-3 gap-0.5 sm:gap-4 -mx-4 sm:mx-0">
           {GRID_SERVICE_POSTS.map((card: ServiceCardData, idx: number) => {
             const isLiked = likedPosts.has(card.id);
             const displayLikes = (card.likes ?? 280) + (isLiked ? 1 : 0);
@@ -264,7 +316,7 @@ export default function Home() {
                 tabIndex={0}
                 role="button"
                 aria-label={`Inspect ${card.title}`}
-                className={`group relative aspect-square rounded-md sm:rounded-xl overflow-hidden cursor-pointer border ig-border bg-gradient-to-br ${
+                className={`group relative aspect-[3/4] sm:aspect-square rounded-none sm:rounded-xl overflow-hidden cursor-pointer border-0 sm:border ig-border bg-gradient-to-br ${
                   card.gradient || "from-sky-600 via-blue-700 to-indigo-950"
                 } select-none focus:outline-none focus:ring-2 focus:ring-[#0095F6]`}
               >
