@@ -1,36 +1,70 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ZELIOK Website (`@zeliok.ai`)
 
-## Getting Started
+Official website for **ZELIOK** — *Zero-to-One Ecosystem for Logic, Intelligence & Operational Knowledge*, built with **Next.js 16**, **React 19**, **TypeScript**, and **Tailwind CSS v4** (configured for static export).
 
-First, run the development server:
+---
+
+## Versions & Backup Policy
+
+### Current Version: `v2.0 — Social Profile & Interactive Showcase`
+- **Design Reference**: [`newdesign.html`](./newdesign.html)
+- **Visual System**: Instagram-inspired profile & interactive showcase layout with **Dual Theme** support (Dark `#0B0F14` default + Light `#FFFFFF` mode), `#0095F6` action accents, and `Inter` + `JetBrains Mono` typography.
+- **Key Features**:
+  - Left vertical navigation sidebar (desktop) + sticky top header & bottom bar (mobile)
+  - Profile header with official ZELIOK branding, clickable status note bubble, stats, and quick actions
+  - Interactive Story Highlights carousel & native `<dialog>` story viewer
+  - Tabbed showcase: **Services (3×3 Interactive Grid)**, **Solutions & Zelioverse**, and **Saved Blueprints**
+  - Instagram-style split-view service detail modal with like, bookmark, share link, deliverables, and tech stack
+  - Dedicated subpages for `/services`, `/solutions`, `/products` (`zelioforms`, `zeliosite`, `zeliocms`, `zeliocard`), `/agents`, `/automation`, `/software`, `/about`, `/insights`, and `/contact`
+
+---
+
+### Previous Version (Backed Up): `v1.0 — Obsidian & Orange Dark Ember`
+The original Apple Store-inspired dark website (**`v1.0 — Obsidian & Orange Dark Ember`**, featuring the `#070709` obsidian canvas and `#FF7A00` ember gradient aesthetic) has been fully preserved so nothing is lost:
+
+1. **Filesystem Snapshot**: [`backup/v1-obsidian-ember/`](./backup/v1-obsidian-ember/)
+   - Contains the complete unmodified `src/`, `public/`, `scripts/`, `package.json`, `package-lock.json`, `next.config.ts`, `tsconfig.json`, `eslint.config.mjs`, and original `README.md`.
+2. **Git Branch**: `backup/v1-obsidian-ember` (at commit `58a9320`)
+3. **Git Tag**: `v1.0-obsidian-ember`
+
+#### How to View or Restore `v1.0 — Obsidian & Orange Dark Ember`
+- **From Git**:
+  ```bash
+  git checkout v1.0-obsidian-ember
+  # or
+  git checkout backup/v1-obsidian-ember
+  ```
+- **From the Backup Directory**:
+  ```bash
+  cd backup/v1-obsidian-ember
+  npm install
+  npm run dev
+  ```
+
+---
+
+## Getting Started (Current `v2.0`)
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Available Scripts
+- `npm run dev` — Compiles Tailwind CSS (`scripts/build-css.js`) and starts the Next.js development server
+- `npm run build` — Generates CSS and builds the static export (`out/`)
+- `npm run build:css` — Regenerates `src/app/globals.css` from `src/**/*.{ts,tsx}`
+- `npm run lint` — Runs ESLint across the active codebase (ignoring `backup/`)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+---
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Project Structure
+- `src/app/` — Next.js App Router pages (`/`, `/services`, `/solutions`, `/products`, `/agents`, `/automation`, `/software`, `/about`, `/insights`, `/contact`)
+- `src/components/` — Sidebar & mobile navigation (`Navbar.tsx`), `Footer.tsx`, native `<dialog>` modals (`ServiceModal.tsx`, `StoryModal.tsx`, `ConsultationModal.tsx`, `SolutionFinderDrawer.tsx`), and icons (`icons.tsx`)
+- `src/context/` — `ThemeContext.tsx` (Dark/Light mode persistence) & `ModalContext.tsx` (Modals, likes, bookmarks, and toast notifications)
+- `src/data/website-data.ts` — Canonical ZELIOK services, Zelioverse products, story highlights, turnkey offerings, and insights data
+- `public/` — Official ZELIOK logos (`zeliok-logo.png`, `favicon.png`) and product/hero imagery
+- `Project_Asset/` — Canonical ZELIOK brand identity kit (`logos/`, `images/`, `tokens.css`, `BRAND_IDENTITY.md`)
+- `backup/v1-obsidian-ember/` — Complete backup of **`v1.0 — Obsidian & Orange Dark Ember`**

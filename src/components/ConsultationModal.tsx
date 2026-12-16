@@ -1,194 +1,347 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import { Icon } from "./icons";
+import React, { useState, useEffect, useRef } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { Icon, VerifiedBadge, ZeliokMark } from "./icons";
 
 interface ConsultationModalProps {
   isOpen: boolean;
   prefilledTopic?: string;
   onClose: () => void;
+  onSubmitted?: () => void;
+}
+
+interface ChatMessage {
+  id: string;
+  sender: "zeliok" | "user";
+  text: string;
+  time: string;
+}
+
+const QUICK_TOPICS = [
+  "Autonomous AI Agents",
+  "Workflow Automation (n8n)",
+  "Custom SaaS MVP",
+  "Zelioverse Suite",
+  "CRM / ERP Integration",
+];
+
+function getNowLabel() {
+  return new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 }
 
 export function ConsultationModal({
   isOpen,
   prefilledTopic = "",
   onClose,
+  onSubmitted,
 }: ConsultationModalProps) {
+  const [selectedTopic, setSelectedTopic] = useState<string | null>(null);
+  const [messages, setMessages] = useState<ChatMessage[]>(() => [
+    {
+      id: "welcome-1",
+      sender: "zeliok",
+      text: "Hey 👋 Welcome to ZELIOK. Tell us what you want to automate, build, or integrate — an architect will review and respond within 24 hours.",
+      time: "Now",
+    },
+  ]);
+  const [draft, setDraft] = useState("");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [company, setCompany] = useState("");
-  const [service, setService] = useState(prefilledTopic || "AI Agents & Autonomous Systems");
-  const [notes, setNotes] = useState("");
   const [submitted, setSubmitted] = useState(false);
 
-  useEffect(() => {
-    if (prefilledTopic) {
-      setService(prefilledTopic);
-    }
-  }, [prefilledTopic]);
+  const threadEndRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  const activeTopic = selectedTopic ?? (prefilledTopic || "General AI Advisory");
 
   useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
+    if (!isOpen) return;
+    const handleKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
     };
-    if (isOpen) {
-      document.body.style.overflow = "hidden";
-      window.addEventListener("keydown", handleKeyDown);
-    }
+    window.addEventListener("keydown", handleKey);
+    const focusTimer = setTimeout(() => inputRef.current?.focus(), 60);
     return () => {
-      document.body.style.overflow = "unset";
-      window.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener("keydown", handleKey);
+      clearTimeout(focusTimer);
     };
   }, [isOpen, onClose]);
 
+  useEffect(() => {
+    threadEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages, submitted, isOpen]);
+
   if (!isOpen) return null;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const appendUserMessage = (text: string) => {
+    const trimmed = text.trim();
+    if (!trimmed) return;
+    const now = getNowLabel();
+    setMessages((prev) => [
+      ...prev,
+      { id: `u-${Date.now()}`, sender: "user", text: trimmed, time: now },
+      {
+        id: `z-${Date.now() + 1}`,
+        sender: "zeliok",
+        text: "Got it — noted for our solutions architect. Drop your name & work email below so we can send your architecture scope.",
+        time: now,
+      },
+    ]);
+  };
+
+  const handleSendDraft = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!draft.trim()) return;
+    appendUserMessage(draft);
+    setDraft("");
+  };
+
+  const handleTopicChip = (topic: string) => {
+    setSelectedTopic(topic);
+    appendUserMessage(`Interested in: ${topic}`);
+  };
+
+  const handleSubmitContact = (e: React.FormEvent) => {
+    e.preventDefault();
+    const now = getNowLabel();
     setSubmitted(true);
+    setMessages((prev) => [
+      ...prev,
+      {
+        id: `z-confirm-${Date.now()}`,
+        sender: "zeliok",
+        text: `Confirmed, ${name || "friend"}! Your inquiry for "${activeTopic}" is logged. We'll reply to ${email} within 24 business hours.`,
+        time: now,
+      },
+    ]);
+    onSubmitted?.();
   };
 
   const handleReset = () => {
     setSubmitted(false);
-    onClose();
+    setName("");
+    setEmail("");
+    setCompany("");
+    setSelectedTopic(null);
+    setMessages([
+      {
+        id: "welcome-reset",
+        sender: "zeliok",
+        text: "Hey 👋 Tell us what you want to automate, build, or integrate — an architect will review and respond within 24 hours.",
+        time: getNowLabel(),
+      },
+    ]);
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/80 backdrop-blur-md animate-in fade-in duration-200">
-      <div
-        className="relative w-full max-w-lg bg-[#0d0d12] rounded-[32px] p-6 sm:p-9 shadow-2xl border border-white/10 text-white animate-in zoom-in-95 duration-200 shadow-orange-500/10"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <button
-          onClick={onClose}
-          className="absolute top-5 right-5 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-zinc-300 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
-          aria-label="Close dialog"
-        >
-          <Icon name="x" className="w-4 h-4" />
-        </button>
+    <section
+      role="dialog"
+      aria-label="Direct Message with ZELIOK Architects"
+      className="fixed inset-0 md:inset-auto md:bottom-5 md:right-6 z-50 w-full h-[100dvh] md:w-[395px] md:h-[580px] md:max-h-[82dvh] flex flex-col ig-elevated ig-text-primary md:rounded-2xl md:border ig-border shadow-2xl overflow-hidden"
+    >
+      {/* Chat Window Header */}
+      <header className="flex items-center justify-between px-4 py-3 border-b ig-border ig-primary shrink-0">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <button
+            type="button"
+            onClick={onClose}
+            className="md:hidden p-1.5 -ml-1 rounded-lg ig-surface cursor-pointer"
+            aria-label="Back"
+          >
+            <Icon name="chevron-left" className="w-5 h-5" />
+          </button>
 
-        {!submitted ? (
-          <div>
-            <div className="pr-8">
-              <span className="text-[11px] font-bold tracking-wider text-orange-400 uppercase block">
-                DIRECT ARCHITECTURE INQUIRY
-              </span>
-              <h3 className="text-2xl sm:text-3xl font-semibold tracking-tight text-white mt-1">
-                Start a Conversation.
-              </h3>
-              <p className="text-xs text-zinc-400 mt-1 leading-relaxed">
-                Connect directly with a Zeliok AI Engineer to scope feasibility, architecture, and deployment schedules.
-              </p>
+          <div className="relative w-9 h-9 rounded-full story-ring-zeliok p-[2px] shrink-0">
+            <div className="relative w-full h-full rounded-full overflow-hidden ig-primary">
+              <Image
+                src="/images/specialist.jpg"
+                alt="ZELIOK Architect"
+                fill
+                sizes="36px"
+                className="object-cover object-top"
+              />
             </div>
-
-            <form onSubmit={handleSubmit} className="mt-6 space-y-3.5">
-              <div>
-                <label className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider block mb-1">
-                  Your Name
-                </label>
-                <input
-                  type="text"
-                  required
-                  placeholder="e.g. Alex Morgan"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  className="w-full px-4 py-2.5 rounded-xl bg-[#15151c] border border-white/10 text-white placeholder-zinc-500 text-sm focus:outline-hidden focus:border-orange-500 focus:ring-2 focus:ring-orange-500/30 transition-all"
-                />
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider block mb-1">
-                    Work Email
-                  </label>
-                  <input
-                    type="email"
-                    required
-                    placeholder="alex@company.com"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    className="w-full px-4 py-2.5 rounded-xl bg-[#15151c] border border-white/10 text-white placeholder-zinc-500 text-sm focus:outline-hidden focus:border-orange-500 focus:ring-2 focus:ring-orange-500/30 transition-all"
-                  />
-                </div>
-                <div>
-                  <label className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider block mb-1">
-                    Company / Org
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="Acme Corp"
-                    value={company}
-                    onChange={(e) => setCompany(e.target.value)}
-                    className="w-full px-4 py-2.5 rounded-xl bg-[#15151c] border border-white/10 text-white placeholder-zinc-500 text-sm focus:outline-hidden focus:border-orange-500 focus:ring-2 focus:ring-orange-500/30 transition-all"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider block mb-1">
-                  Primary Area of Interest
-                </label>
-                <select
-                  value={service}
-                  onChange={(e) => setService(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#15151c] border border-white/10 text-white text-sm focus:outline-hidden focus:border-orange-500 focus:ring-2 focus:ring-orange-500/30 transition-all font-medium"
-                >
-                  <option value="AI Agents & Autonomous Systems" className="bg-[#15151c] text-white">Autonomous AI Agents &amp; Swarms</option>
-                  <option value="AI Platform Setup & Onboarding" className="bg-[#15151c] text-white">AI Platform Setup (OpenAI, Claude, n8n)</option>
-                  <option value="Intelligent Workflow Automation" className="bg-[#15151c] text-white">Intelligent Process &amp; Workflow Automation</option>
-                  <option value="Custom AI Software & SaaS" className="bg-[#15151c] text-white">Custom AI Software &amp; SaaS Development</option>
-                  <option value="Private AI Infrastructure" className="bg-[#15151c] text-white">Private Cloud &amp; On-Prem AI Infrastructure</option>
-                  <option value="Zelioverse Product Suite" className="bg-[#15151c] text-white">Zelioverse Proprietary Suite</option>
-                  <option value="AI Readiness Audit" className="bg-[#15151c] text-white">Comprehensive AI Readiness Audit</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider block mb-1">
-                  Brief Project Overview (Optional)
-                </label>
-                <textarea
-                  rows={2}
-                  placeholder="Tell us what you want to automate, build, or deploy..."
-                  value={notes}
-                  onChange={(e) => setNotes(e.target.value)}
-                  className="w-full px-4 py-2.5 rounded-xl bg-[#15151c] border border-white/10 text-white placeholder-zinc-500 text-sm focus:outline-hidden focus:border-orange-500 focus:ring-2 focus:ring-orange-500/30 transition-all resize-none"
-                />
-              </div>
-
-              <div className="pt-2">
-                <button
-                  type="submit"
-                  className="w-full py-3 bg-gradient-to-r from-orange-500 via-amber-500 to-orange-600 hover:from-orange-400 hover:via-amber-400 hover:to-orange-500 text-white rounded-full font-semibold text-sm shadow-[0_0_20px_rgba(249,115,22,0.4)] transition-all active:scale-98 cursor-pointer"
-                >
-                  Request Consultation &amp; Scope
-                </button>
-                <span className="text-[11px] text-zinc-500 text-center block mt-2">
-                  No sales pitch. Guaranteed reply within 24 business hours.
-                </span>
-              </div>
-            </form>
+            <span className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-[var(--bg-primary)]" />
           </div>
-        ) : (
-          <div className="text-center py-6 animate-in zoom-in-95 duration-200">
-            <div className="w-16 h-16 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center justify-center mx-auto mb-4">
-              <Icon name="check" className="w-8 h-8" />
+
+          <div className="min-w-0">
+            <div className="flex items-center gap-1">
+              <span className="font-bold text-sm truncate">ZELIOK Architects</span>
+              <VerifiedBadge className="w-3.5 h-3.5 text-[#0095F6] shrink-0" />
             </div>
-            <h3 className="text-2xl font-semibold tracking-tight text-white">
-              Request Received.
-            </h3>
-            <p className="text-sm text-zinc-400 mt-2 max-w-sm mx-auto leading-relaxed">
-              Thank you, {name || "there"}. A dedicated Zeliok AI Solutions Architect will review your requirements for <strong className="text-white">{service}</strong> and email you shortly at <span className="font-mono text-orange-400">{email}</span>.
+            <p className="text-[11px] ig-text-muted truncate">
+              Active now · Replies &lt; 24 hrs
             </p>
-            <button
-              onClick={handleReset}
-              className="mt-6 px-6 py-2.5 bg-gradient-to-r from-orange-500 to-amber-500 text-white rounded-full text-xs font-semibold shadow-md transition-all cursor-pointer"
+          </div>
+        </div>
+
+        <div className="flex items-center gap-1.5 shrink-0">
+          <Link
+            href="/contact"
+            onClick={onClose}
+            className="px-2.5 py-1 rounded-lg ig-surface text-[11px] font-semibold hover:text-[#0095F6]"
+            title="Open full project scoping form"
+          >
+            Full Form
+          </Link>
+          <button
+            type="button"
+            onClick={onClose}
+            className="p-1.5 rounded-lg ig-surface cursor-pointer"
+            aria-label="Close messages chat"
+          >
+            <Icon name="x" className="w-4 h-4" />
+          </button>
+        </div>
+      </header>
+
+      {/* Active Topic Pill */}
+      <div className="px-4 py-2 border-b ig-border ig-elevated flex items-center justify-between gap-2 text-[11px] shrink-0">
+        <span className="ig-text-muted font-mono uppercase">Scope:</span>
+        <span className="font-semibold text-[#0095F6] truncate">{activeTopic}</span>
+      </div>
+
+      {/* Scrollable Chat Thread */}
+      <div className="flex-1 overflow-y-auto p-4 space-y-3 no-scrollbar">
+        {messages.map((msg) => (
+          <div
+            key={msg.id}
+            className={`flex items-end gap-2 ${
+              msg.sender === "user" ? "justify-end" : "justify-start"
+            }`}
+          >
+            {msg.sender === "zeliok" && (
+              <div className="w-6 h-6 rounded-full ig-primary border ig-border flex items-center justify-center p-1 shrink-0">
+                <ZeliokMark className="w-4 h-4" />
+              </div>
+            )}
+            <div
+              className={`max-w-[80%] px-3.5 py-2.5 rounded-2xl text-xs leading-relaxed ${
+                msg.sender === "user"
+                  ? "bg-[#0095F6] text-white rounded-br-sm"
+                  : "ig-surface ig-text-primary rounded-bl-sm"
+              }`}
             >
-              Back to Solutions
+              <p>{msg.text}</p>
+              <span
+                className={`block text-[9px] mt-1 ${
+                  msg.sender === "user" ? "text-white/75 text-right" : "ig-text-muted"
+                }`}
+              >
+                {msg.time}
+              </span>
+            </div>
+          </div>
+        ))}
+
+        {/* Quick Topic Chips */}
+        {!submitted && (
+          <div className="flex flex-wrap gap-1.5 pt-1 pl-8">
+            {QUICK_TOPICS.map((topic) => (
+              <button
+                type="button"
+                key={topic}
+                onClick={() => handleTopicChip(topic)}
+                className={`px-2.5 py-1 rounded-full text-[11px] font-medium border transition-colors cursor-pointer ${
+                  activeTopic === topic
+                    ? "bg-[#0095F6]/15 border-[#0095F6] text-[#0095F6]"
+                    : "ig-primary ig-border ig-text-secondary hover:border-[#0095F6]"
+                }`}
+              >
+                {topic}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {/* Inline Contact Card inside Chat */}
+        {!submitted ? (
+          <form
+            onSubmit={handleSubmitContact}
+            className="mt-2 p-3.5 rounded-2xl border ig-border ig-primary space-y-2.5"
+          >
+            <div className="text-[11px] font-mono font-bold text-[#0095F6] uppercase">
+              Send Your Contact for Scope Reply
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <input
+                type="text"
+                required
+                placeholder="Your Name *"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                aria-label="Your Name"
+                className="w-full px-3 py-2 rounded-xl border ig-border ig-elevated text-xs focus:outline-none focus:border-[#0095F6]"
+              />
+              <input
+                type="email"
+                required
+                placeholder="Work Email *"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                aria-label="Work Email"
+                className="w-full px-3 py-2 rounded-xl border ig-border ig-elevated text-xs focus:outline-none focus:border-[#0095F6]"
+              />
+            </div>
+            <input
+              type="text"
+              placeholder="Company / Org (optional)"
+              value={company}
+              onChange={(e) => setCompany(e.target.value)}
+              aria-label="Company or Organization"
+              className="w-full px-3 py-2 rounded-xl border ig-border ig-elevated text-xs focus:outline-none focus:border-[#0095F6]"
+            />
+            <button
+              type="submit"
+              className="w-full py-2 rounded-xl bg-[#0095F6] hover:bg-[#1877F2] text-white text-xs font-semibold transition-colors cursor-pointer"
+            >
+              Send Scope &amp; Request Reply →
+            </button>
+          </form>
+        ) : (
+          <div className="p-3 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 flex items-center justify-between gap-2 text-xs">
+            <span className="text-emerald-500 font-semibold">
+              ✓ Sent to ZELIOK Architects
+            </span>
+            <button
+              type="button"
+              onClick={handleReset}
+              className="text-[11px] font-semibold text-[#0095F6] hover:underline cursor-pointer"
+            >
+              New message
             </button>
           </div>
         )}
+
+        <div ref={threadEndRef} />
       </div>
-    </div>
+
+      {/* Chat Composer Input Bar */}
+      <form
+        onSubmit={handleSendDraft}
+        className="p-3 border-t ig-border ig-primary flex items-center gap-2 shrink-0"
+      >
+        <input
+          ref={inputRef}
+          type="text"
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
+          placeholder="Message ZELIOK..."
+          aria-label="Write a message to ZELIOK"
+          className="flex-1 px-3.5 py-2 rounded-full border ig-border ig-elevated text-xs sm:text-sm focus:outline-none focus:border-[#0095F6]"
+        />
+        <button
+          type="submit"
+          disabled={!draft.trim()}
+          className="px-3.5 py-2 rounded-full bg-[#0095F6] hover:bg-[#1877F2] disabled:opacity-40 text-white text-xs font-semibold transition-all cursor-pointer shrink-0"
+          aria-label="Send message"
+        >
+          Send
+        </button>
+      </form>
+    </section>
   );
 }

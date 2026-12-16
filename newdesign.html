@@ -1,0 +1,1485 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZELIOK (@zeliok.ai) • Results-as-a-Service</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            ig: {
+              darkBg: '#0B0F14',
+              darkElevated: '#12171E',
+              darkSurface: '#1B222C',
+              darkHover: '#232C38',
+              darkBorder: '#262E3A',
+              lightBg: '#FFFFFF',
+              lightElevated: '#FAFAFA',
+              lightSurface: '#EFEFEF',
+              lightHover: '#E4E6E9',
+              lightBorder: '#DBDBDB',
+              blue: '#0095F6',
+              blueHover: '#1877F2',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --bg-primary: #FFFFFF;
+      --bg-elevated: #FAFAFA;
+      --bg-surface: #EFEFEF;
+      --bg-surface-hover: #E2E4E8;
+      --border-color: #DBDBDB;
+      --text-primary: #0F1419;
+      --text-secondary: #737373;
+      --text-muted: #8E8E8E;
+      --note-bg: #FFFFFF;
+      --note-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+    }
+
+    html.dark {
+      --bg-primary: #0B0F14;
+      --bg-elevated: #12171E;
+      --bg-surface: #1D232C;
+      --bg-surface-hover: #28303C;
+      --border-color: #242B35;
+      --text-primary: #F5F7FA;
+      --text-secondary: #A8B1BD;
+      --text-muted: #717B88;
+      --note-bg: #222933;
+      --note-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+    }
+
+    * {
+      box-sizing: border-box;
+      transition: background-color 0.25s ease, border-color 0.25s ease, color 0.2s ease;
+    }
+
+    body {
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+      margin: 0;
+    }
+
+    .ig-border {
+      border-color: var(--border-color);
+    }
+
+    .ig-surface {
+      background-color: var(--bg-surface);
+    }
+
+    .ig-surface:hover {
+      background-color: var(--bg-surface-hover);
+    }
+
+    .ig-elevated {
+      background-color: var(--bg-elevated);
+    }
+
+    .ig-text-secondary {
+      color: var(--text-secondary);
+    }
+
+    .ig-text-muted {
+      color: var(--text-muted);
+    }
+
+    /* Instagram Gradient Ring */
+    .story-ring {
+      background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+      padding: 2.5px;
+    }
+
+    .story-ring-zeliok {
+      background: linear-gradient(135deg, #0095F6 0%, #6366F1 45%, #EC4899 100%);
+      padding: 3px;
+    }
+
+    .story-ring-viewed {
+      background: var(--border-color);
+      padding: 2px;
+    }
+
+    /* Floating Thought Note Bubble */
+    .note-bubble {
+      background-color: var(--note-bg);
+      box-shadow: var(--note-shadow);
+      border: 1px solid var(--border-color);
+    }
+    .note-bubble::after {
+      content: '';
+      position: absolute;
+      bottom: -6px;
+      left: 22px;
+      width: 11px;
+      height: 11px;
+      background-color: var(--note-bg);
+      border-right: 1px solid var(--border-color);
+      border-bottom: 1px solid var(--border-color);
+      transform: rotate(45deg);
+    }
+    .note-bubble::before {
+      content: '';
+      position: absolute;
+      bottom: -11px;
+      left: 18px;
+      width: 5px;
+      height: 5px;
+      border-radius: 9999px;
+      background-color: var(--note-bg);
+      border: 1px solid var(--border-color);
+    }
+
+    /* Hide scrollbars nicely */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Subtle grid pattern for technical cards */
+    .tech-grid-bg {
+      background-size: 20px 20px;
+      background-image: 
+        linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+    }
+
+    @keyframes heartPop {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.35); }
+      70% { transform: scale(0.9); }
+      100% { transform: scale(1); }
+    }
+    .animate-heart {
+      animation: heartPop 0.35s ease-out;
+    }
+
+    @keyframes progressFill {
+      from { width: 0%; }
+      to { width: 100%; }
+    }
+    .story-progress-active {
+      animation: progressFill 5s linear forwards;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-[#0095F6] selection:text-white">
+
+  <!-- ==================== MOBILE TOP HEADER ==================== -->
+  <header class="md:hidden sticky top-0 z-30 flex items-center justify-between px-4 h-12 border-b ig-border backdrop-blur-md" style="background-color: color-mix(in srgb, var(--bg-primary) 88%, transparent);">
+    <div class="flex items-center gap-1.5">
+      <span class="font-bold text-base tracking-tight">zeliok.ai</span>
+      <!-- Verified Badge -->
+      <svg class="w-4 h-4 text-[#0095F6]" viewBox="0 0 40 40" fill="currentColor">
+        <path d="M19.998 3.094 14.638 0l-2.972 5.15H5.432v6.354L0 14.64 3.094 20 0 25.359l5.432 3.137v5.905h5.975L14.638 40l5.36-3.094L25.358 40l3.232-5.6h6.162v-6.01L40 25.359 36.905 20 40 14.641l-5.248-3.03v-6.46h-6.419L25.358 0l-5.36 3.094Zm7.415 11.225 2.254 2.287-11.43 11.5-6.835-6.93 2.244-2.258 4.587 4.581 9.18-9.18Z"/>
+      </svg>
+    </div>
+    <div class="flex items-center gap-3">
+      <!-- Theme Switch Button Mobile -->
+      <button onclick="toggleTheme()" aria-label="Toggle Theme" class="p-2 rounded-full ig-surface text-xs font-medium flex items-center gap-1.5">
+        <span id="mobileThemeIcon">☀️</span>
+      </button>
+      <button onclick="openBookingModal('General RaaS Discovery')" class="p-1.5 rounded-lg relative">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+        </svg>
+        <span class="absolute top-1 right-1 w-2 h-2 rounded-full bg-[#FF3040]"></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== LEFT VERTICAL SIDEBAR (DESKTOP) ==================== -->
+  <aside class="hidden md:flex fixed left-0 top-0 bottom-0 w-[76px] xl:w-[235px] border-r ig-border flex-col justify-between py-6 px-3 xl:px-4 z-40" style="background-color: var(--bg-primary);">
+    <div>
+      <!-- Brand Wordmark / Logo -->
+      <a href="#top" onclick="switchTab('services')" class="flex items-center gap-3 px-3 py-2.5 mb-6 rounded-xl hover:opacity-90">
+        <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-[#0095F6] via-indigo-500 to-fuchsia-500 flex items-center justify-center text-white font-black text-base shadow-md shrink-0">
+          Z
+        </div>
+        <div class="hidden xl:flex flex-col">
+          <span class="font-extrabold tracking-tight text-lg leading-none">ZELIOK</span>
+          <span class="text-[10px] font-mono uppercase tracking-widest ig-text-muted mt-1">Results-as-a-Service</span>
+        </div>
+      </a>
+
+      <!-- Nav Items -->
+      <nav class="space-y-1.5">
+        <button onclick="switchTab('services'); window.scrollTo({top:0, behavior:'smooth'})" id="nav-home" class="w-full flex items-center gap-4 px-3 py-3 rounded-xl ig-surface font-semibold text-[15px] transition-all group">
+          <svg class="w-6 h-6 shrink-0 group-hover:scale-105 transition-transform" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M9.005 16.545a2.997 2.997 0 0 1 2.997-2.997A2.997 2.997 0 0 1 15 16.545V22h7V11.543L12 2 2 11.543V22h7.005Z"/>
+          </svg>
+          <span class="hidden xl:inline">Overview</span>
+        </button>
+
+        <button onclick="switchTab('services'); document.getElementById('contentTabs').scrollIntoView({behavior:'smooth'})" id="nav-explore" class="w-full flex items-center gap-4 px-3 py-3 rounded-xl hover:bg-black/5 dark:hover:bg-white/5 text-[15px] transition-all group">
+          <svg class="w-6 h-6 shrink-0 group-hover:scale-105 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+            <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+            <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+            <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+          </svg>
+          <span class="hidden xl:inline">Services Grid</span>
+        </button>
+
+        <button onclick="switchTab('reels'); document.getElementById('contentTabs').scrollIntoView({behavior:'smooth'})" id="nav-reels" class="w-full flex items-center gap-4 px-3 py-3 rounded-xl hover:bg-black/5 dark:hover:bg-white/5 text-[15px] transition-all group">
+          <svg class="w-6 h-6 shrink-0 group-hover:scale-105 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <rect x="2" y="2" width="20" height="20" rx="5"/>
+            <path d="M10 8l6 4-6 4V8z" fill="currentColor" stroke="none"/>
+            <line x1="2" y1="7" x2="22" y2="7"/>
+          </svg>
+          <span class="hidden xl:inline">ROI Reels</span>
+        </button>
+
+        <button onclick="openBookingModal('Strategy Call Inquiry')" class="w-full flex items-center gap-4 px-3 py-3 rounded-xl hover:bg-black/5 dark:hover:bg-white/5 text-[15px] transition-all group relative">
+          <div class="relative shrink-0">
+            <svg class="w-6 h-6 group-hover:scale-105 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+            </svg>
+            <span class="absolute -top-1.5 -right-2 bg-[#FF3040] text-white text-[10px] font-bold px-1.5 py-0.2 rounded-full leading-tight">3</span>
+          </div>
+          <span class="hidden xl:inline">Book Call</span>
+        </button>
+
+        <button onclick="switchTab('blueprints'); document.getElementById('contentTabs').scrollIntoView({behavior:'smooth'})" id="nav-proof" class="w-full flex items-center gap-4 px-3 py-3 rounded-xl hover:bg-black/5 dark:hover:bg-white/5 text-[15px] transition-all group">
+          <svg class="w-6 h-6 shrink-0 group-hover:scale-105 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M18 20V10M12 20V4M6 20v-6"/>
+          </svg>
+          <span class="hidden xl:inline">RaaS Models</span>
+        </button>
+
+        <button onclick="openStoryModal(0)" class="w-full flex items-center gap-4 px-3 py-3 rounded-xl hover:bg-black/5 dark:hover:bg-white/5 text-[15px] transition-all group">
+          <div class="w-6 h-6 rounded-full story-ring-zeliok shrink-0 flex items-center justify-center">
+            <div class="w-full h-full rounded-full bg-[#0B0F14] text-white text-[10px] font-bold flex items-center justify-center">Z</div>
+          </div>
+          <span class="hidden xl:inline">Live Proof</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- Bottom Controls: Theme Toggle & Audit Link -->
+    <div class="space-y-2 pt-4 border-t ig-border">
+      <button onclick="toggleTheme()" id="desktopThemeToggle" class="w-full flex items-center justify-between px-3 py-3 rounded-xl ig-surface hover:opacity-95 transition-all group">
+        <div class="flex items-center gap-3.5">
+          <span id="desktopThemeIcon" class="text-lg leading-none">🌙</span>
+          <div class="hidden xl:flex flex-col text-left">
+            <span id="desktopThemeLabel" class="text-xs font-semibold">Dark Mode</span>
+            <span class="text-[10px] ig-text-muted">Switch appearance</span>
+          </div>
+        </div>
+        <!-- Pill Switch Indicator -->
+        <div class="hidden xl:flex w-10 h-5 rounded-full p-0.5 items-center transition-colors bg-[#0095F6]/20 border border-[#0095F6]/40">
+          <div id="themeSwitchKnob" class="w-4 h-4 rounded-full bg-[#0095F6] transform translate-x-4 transition-transform"></div>
+        </div>
+      </button>
+
+      <button onclick="openBookingModal('Free AI Bottleneck Audit')" class="w-full flex items-center gap-3.5 px-3 py-2.5 rounded-xl hover:bg-black/5 dark:hover:bg-white/5 text-xs ig-text-secondary">
+        <svg class="w-5 h-5 shrink-0 text-[#0095F6]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+        </svg>
+        <span class="hidden xl:inline font-medium">zeliok.ai/audit</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ==================== MAIN CONTENT CONTAINER ==================== -->
+  <main id="top" class="md:pl-[76px] xl:pl-[235px] pb-24 md:pb-16 min-h-screen">
+    <div class="max-w-[935px] mx-auto px-4 sm:px-6 pt-6 md:pt-10">
+
+      <!-- ==================== PROFILE HEADER SECTION ==================== -->
+      <section class="flex flex-col md:flex-row items-start md:items-center gap-6 md:gap-14 mb-7">
+        
+        <!-- Avatar + Floating Note Bubble -->
+        <div class="relative flex flex-col items-center md:ml-6 shrink-0 self-center md:self-start mt-4 md:mt-2">
+          <!-- Floating Note Bubble (Clickable to cycle RaaS quotes) -->
+          <button onclick="cycleNote()" title="Click to cycle live status note" class="note-bubble relative z-10 -mb-3 px-3.5 py-2 rounded-2xl text-xs font-medium max-w-[175px] text-left leading-snug hover:scale-[1.03] active:scale-95 transition-transform cursor-pointer">
+            <span id="noteText" class="block">Shipping ROI, not just code ⚡️</span>
+          </button>
+
+          <!-- Circular Avatar with Gradient Story Ring -->
+          <button onclick="openStoryModal(0)" class="story-ring-zeliok rounded-full p-[3.5px] cursor-pointer hover:scale-[1.02] transition-transform focus:outline-none">
+            <div class="w-24 h-24 sm:w-32 sm:h-32 md:w-[148px] md:h-[148px] rounded-full p-1" style="background-color: var(--bg-primary);">
+              <div class="w-full h-full rounded-full bg-gradient-to-br from-[#0F172A] via-[#1E293B] to-[#0095F6]/40 flex flex-col items-center justify-center relative overflow-hidden border border-white/10">
+                <!-- Abstract Geometric Z Emblem -->
+                <svg class="w-12 h-12 sm:w-16 sm:h-16 text-white drop-shadow-[0_0_15px_rgba(0,149,246,0.7)]" viewBox="0 0 64 64" fill="none">
+                  <path d="M14 16H50L22 48H50" stroke="url(#zGrad)" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  <circle cx="50" cy="16" r="3.5" fill="#38BDF8"/>
+                  <circle cx="14" cy="48" r="3.5" fill="#818CF8"/>
+                  <defs>
+                    <linearGradient id="zGrad" x1="14" y1="16" x2="50" y2="48" gradientUnits="userSpaceOnUse">
+                      <stop stop-color="#38BDF8"/>
+                      <stop offset="0.5" stop-color="#818CF8"/>
+                      <stop offset="1" stop-color="#F472B6"/>
+                    </linearGradient>
+                  </defs>
+                </svg>
+                <span class="text-[9px] font-mono tracking-[0.22em] text-sky-300/90 uppercase mt-1">ZELIOK</span>
+              </div>
+            </div>
+          </button>
+        </div>
+
+        <!-- Profile Bio & Stats Column -->
+        <div class="flex-1 w-full">
+          <!-- Handle + Verified Badge + Theme Pill (Desktop quick toggle) -->
+          <div class="flex flex-wrap items-center justify-center md:justify-start gap-2.5 mb-2">
+            <h1 class="text-xl sm:text-2xl font-bold tracking-tight">zeliok.ai</h1>
+            <!-- Instagram Verified Badge -->
+            <svg class="w-5 h-5 text-[#0095F6]" viewBox="0 0 40 40" fill="currentColor" aria-label="Verified">
+              <path d="M19.998 3.094 14.638 0l-2.972 5.15H5.432v6.354L0 14.64 3.094 20 0 25.359l5.432 3.137v5.905h5.975L14.638 40l5.36-3.094L25.358 40l3.232-5.6h6.162v-6.01L40 25.359 36.905 20 40 14.641l-5.248-3.03v-6.46h-6.419L25.358 0l-5.36 3.094Zm7.415 11.225 2.254 2.287-11.43 11.5-6.835-6.93 2.244-2.258 4.587 4.581 9.18-9.18Z"/>
+            </svg>
+            <span class="hidden sm:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-medium bg-[#0095F6]/15 text-[#0095F6] border border-[#0095F6]/25">
+              ● RaaS Model Active
+            </span>
+          </div>
+
+          <!-- Display Title -->
+          <div class="text-center md:text-left mb-3">
+            <p class="font-semibold text-sm sm:text-[15px]">ZELIOK <span class="ig-text-muted font-normal mx-1">|</span> Results-as-a-Service</p>
+          </div>
+
+          <!-- Stats Row (Matching Screenshot Layout) -->
+          <div class="flex items-center justify-around md:justify-start gap-4 sm:gap-8 py-2.5 md:py-1 mb-3 border-y md:border-y-0 ig-border text-sm sm:text-[15px]">
+            <div class="text-center md:text-left">
+              <span class="font-bold">9</span> <span class="ig-text-secondary">services</span>
+            </div>
+            <div class="text-center md:text-left">
+              <span class="font-bold">40+</span> <span class="ig-text-secondary">systems shipped</span>
+            </div>
+            <div class="text-center md:text-left">
+              <span class="font-bold">100%</span> <span class="ig-text-secondary">outcome-aligned</span>
+            </div>
+          </div>
+
+          <!-- Bio Text -->
+          <div class="text-sm leading-relaxed space-y-1 text-center md:text-left max-w-xl mx-auto md:mx-0">
+            <p class="ig-text-muted text-xs font-medium">AI &amp; Software Infrastructure</p>
+            <p class="font-medium">Zenith Ecosystem for Logic, Intelligence &amp; Operational Knowledge</p>
+            <p class="ig-text-secondary">
+              We don't bill for hours or endless slide decks. We engineer autonomous AI agents, production RAG &amp; vertical SaaS tied directly to measurable business outcomes 🚀
+            </p>
+            <div class="pt-1 flex items-center justify-center md:justify-start gap-1.5">
+              <svg class="w-3.5 h-3.5 text-[#0095F6] rotate-[-45deg]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
+              </svg>
+              <button onclick="openBookingModal('Free AI Bottleneck Audit')" class="text-[#0095F6] hover:underline font-semibold text-sm">
+                zeliok.ai/audit
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== WIDE ACTION BUTTONS (MATCHING SCREENSHOT) ==================== -->
+      <section class="grid grid-cols-2 gap-2.5 sm:gap-3 mb-8 max-w-3xl mx-auto">
+        <button onclick="openBookingModal('Strategy Call — RaaS Scoping')" class="py-2.5 px-4 rounded-xl bg-[#0095F6] hover:bg-[#1877F2] text-white font-semibold text-sm transition-all active:scale-[0.99] shadow-sm flex items-center justify-center gap-2">
+          <span>Book Strategy Call</span>
+        </button>
+        <button onclick="switchTab('reels'); document.getElementById('contentTabs').scrollIntoView({behavior:'smooth'})" class="py-2.5 px-4 rounded-xl ig-surface font-semibold text-sm transition-all active:scale-[0.99] flex items-center justify-center gap-2">
+          <span>View ROI Proof</span>
+        </button>
+      </section>
+
+      <!-- ==================== STORY HIGHLIGHTS ROW ==================== -->
+      <section class="mb-8">
+        <div id="highlightsContainer" class="flex items-center justify-start sm:justify-center gap-4 sm:gap-7 overflow-x-auto no-scrollbar py-2 px-1">
+          <!-- Injected via JS -->
+        </div>
+      </section>
+
+      <!-- ==================== CONTENT TABS BAR ==================== -->
+      <div id="contentTabs" class="border-t ig-border flex items-center justify-around sm:justify-center sm:gap-16">
+        <button onclick="switchTab('services')" id="tab-services" class="flex items-center gap-2 py-3.5 px-4 border-t-2 border-current -mt-[1px] text-xs font-semibold tracking-widest uppercase transition-all">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <rect x="3" y="3" width="6" height="6"/>
+            <rect x="9" y="3" width="6" height="6"/>
+            <rect x="15" y="3" width="6" height="6"/>
+            <rect x="3" y="9" width="6" height="6"/>
+            <rect x="9" y="9" width="6" height="6"/>
+            <rect x="15" y="9" width="6" height="6"/>
+            <rect x="3" y="15" width="6" height="6"/>
+            <rect x="9" y="15" width="6" height="6"/>
+            <rect x="15" y="15" width="6" height="6"/>
+          </svg>
+          <span>Services</span>
+        </button>
+
+        <button onclick="switchTab('reels')" id="tab-reels" class="flex items-center gap-2 py-3.5 px-4 border-t-2 border-transparent -mt-[1px] ig-text-muted hover:opacity-80 text-xs font-semibold tracking-widest uppercase transition-all">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <rect x="2" y="2" width="20" height="20" rx="4"/>
+            <polygon points="10 8 16 12 10 16 10 8" fill="currentColor"/>
+          </svg>
+          <span>Live Demos / Reels</span>
+        </button>
+
+        <button onclick="switchTab('blueprints')" id="tab-blueprints" class="flex items-center gap-2 py-3.5 px-4 border-t-2 border-transparent -mt-[1px] ig-text-muted hover:opacity-80 text-xs font-semibold tracking-widest uppercase transition-all">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/>
+          </svg>
+          <span>Saved Blueprints</span>
+        </button>
+      </div>
+
+      <!-- ==================== TAB 1: 3x3 INSTAGRAM SERVICES GRID ==================== -->
+      <section id="view-services" class="pt-1">
+        <!-- Optional Filter Pill Bar -->
+        <div class="flex items-center justify-between mb-3 px-1">
+          <span class="text-xs ig-text-muted font-mono">CLICK ANY SERVICE POST TO INSPECT DELIVERABLES &amp; SLA</span>
+          <span class="text-xs font-medium text-[#0095F6] hidden sm:inline">9 Outcome Engines</span>
+        </div>
+
+        <div id="servicesGrid" class="grid grid-cols-3 gap-1 sm:gap-4">
+          <!-- 9 Service Cards Injected via JS -->
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: LIVE DEMOS / ROI REELS ==================== -->
+      <section id="view-reels" class="hidden pt-4">
+        <div class="mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold">Verified Production Outcomes</h2>
+            <p class="text-xs ig-text-secondary">Before vs. After telemetry from deployed ZELIOK infrastructure.</p>
+          </div>
+          <span class="text-[11px] font-mono px-2.5 py-1 rounded-lg ig-surface self-start">AVG TIME-TO-VALUE: 16 DAYS</span>
+        </div>
+
+        <div id="reelsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <!-- Case Study Reels Injected via JS -->
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: SAVED BLUEPRINTS & RAAS PRICING ==================== -->
+      <section id="view-blueprints" class="hidden pt-4 space-y-6">
+        <div class="rounded-2xl border ig-border p-5 sm:p-6 ig-elevated">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b ig-border">
+            <div>
+              <span class="text-[11px] font-mono uppercase tracking-wider text-[#0095F6] font-semibold">How ZELIOK Works</span>
+              <h2 class="text-lg sm:text-xl font-bold mt-0.5">The Results-as-a-Service (RaaS) Guarantee</h2>
+              <p class="text-xs sm:text-sm ig-text-secondary mt-1 max-w-2xl">
+                Traditional agencies profit from slow timelines. ZELIOK scopes a fixed, measurable KPI milestone before writing a single line of code.
+              </p>
+            </div>
+            <button onclick="openBookingModal('RaaS Blueprint Walkthrough')" class="px-4 py-2.5 rounded-xl bg-[#0095F6] hover:bg-[#1877F2] text-white text-xs font-semibold shrink-0">
+              Request Custom SLA
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-5">
+            <div class="p-4 rounded-xl border ig-border" style="background-color: var(--bg-primary);">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-mono font-bold text-[#0095F6]">TIER 01 // SPRINT</span>
+                <span class="text-[11px] px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-500 font-semibold">14 Days</span>
+              </div>
+              <h3 class="font-bold text-base mb-1">Single Workflow Engine</h3>
+              <p class="text-xs ig-text-secondary mb-4 leading-relaxed">
+                1 autonomous AI agent, RAG pipeline, or high-conversion portal deployed to production with live telemetry.
+              </p>
+              <ul class="text-xs space-y-2 mb-5 ig-text-secondary">
+                <li class="flex items-center gap-2"><span class="text-[#0095F6]">✓</span> Fixed milestone delivery</li>
+                <li class="flex items-center gap-2"><span class="text-[#0095F6]">✓</span> Full source code &amp; VPC ownership</li>
+                <li class="flex items-center gap-2"><span class="text-[#0095F6]">✓</span> 30-day accuracy SLA</li>
+              </ul>
+              <button onclick="openBookingModal('Tier 01: Single Workflow Engine')" class="w-full py-2 rounded-lg ig-surface text-xs font-semibold">Select Blueprint</button>
+            </div>
+
+            <div class="p-4 rounded-xl border-2 border-[#0095F6] relative" style="background-color: var(--bg-primary);">
+              <span class="absolute -top-2.5 right-3 px-2 py-0.5 rounded-full bg-[#0095F6] text-white text-[10px] font-bold uppercase">Most Deployed</span>
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-mono font-bold text-[#0095F6]">TIER 02 // ECOSYSTEM</span>
+                <span class="text-[11px] px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-500 font-semibold">30 Days</span>
+              </div>
+              <h3 class="font-bold text-base mb-1">Full Operational Stack</h3>
+              <p class="text-xs ig-text-secondary mb-4 leading-relaxed">
+                Multi-agent orchestration + custom vertical SaaS or enterprise search integrated into your CRM/EMR/ERP.
+              </p>
+              <ul class="text-xs space-y-2 mb-5 ig-text-secondary">
+                <li class="flex items-center gap-2"><span class="text-[#0095F6]">✓</span> Guaranteed cost/time reduction KPI</li>
+                <li class="flex items-center gap-2"><span class="text-[#0095F6]">✓</span> Custom dashboard &amp; RBAC controls</li>
+                <li class="flex items-center gap-2"><span class="text-[#0095F6]">✓</span> 60-day optimization &amp; tuning</li>
+              </ul>
+              <button onclick="openBookingModal('Tier 02: Full Operational Stack')" class="w-full py-2 rounded-lg bg-[#0095F6] hover:bg-[#1877F2] text-white text-xs font-semibold">Select Blueprint</button>
+            </div>
+
+            <div class="p-4 rounded-xl border ig-border" style="background-color: var(--bg-primary);">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-mono font-bold text-[#0095F6]">TIER 03 // PARTNER</span>
+                <span class="text-[11px] px-2 py-0.5 rounded bg-purple-500/15 text-purple-400 font-semibold">Ongoing</span>
+              </div>
+              <h3 class="font-bold text-base mb-1">Outcome-Aligned Pod</h3>
+              <p class="text-xs ig-text-secondary mb-4 leading-relaxed">
+                Dedicated ZELIOK principal AI &amp; systems architects continuously shipping revenue-generating infrastructure.
+              </p>
+              <ul class="text-xs space-y-2 mb-5 ig-text-secondary">
+                <li class="flex items-center gap-2"><span class="text-[#0095F6]">✓</span> Base + performance-tied upside</li>
+                <li class="flex items-center gap-2"><span class="text-[#0095F6]">✓</span> Voice AI, Edge Cloud &amp; Agents</li>
+                <li class="flex items-center gap-2"><span class="text-[#0095F6]">✓</span> 24/7 SLA monitoring</li>
+              </ul>
+              <button onclick="openBookingModal('Tier 03: Outcome-Aligned Pod')" class="w-full py-2 rounded-lg ig-surface text-xs font-semibold">Apply for Partnership</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- ==================== FLOATING "MESSAGES" PILL (BOTTOM RIGHT - SCREENSHOT MATCH) ==================== -->
+  <button onclick="openBookingModal('Direct Message — ZELIOK Architects')" class="hidden md:flex fixed bottom-5 right-6 z-40 items-center gap-3 px-4 py-2.5 rounded-full border ig-border shadow-xl hover:scale-[1.03] active:scale-95 transition-all cursor-pointer" style="background-color: var(--bg-elevated);">
+    <div class="relative">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+      </svg>
+      <span class="absolute -top-1.5 -right-2 bg-[#FF3040] text-white text-[9px] font-bold px-1.5 rounded-full">2</span>
+    </div>
+    <span class="font-semibold text-sm">Messages</span>
+    <!-- Avatar Stack -->
+    <div class="flex -space-x-2 pl-1">
+      <div class="w-6 h-6 rounded-full bg-gradient-to-tr from-sky-500 to-indigo-600 border-2 border-[#0B0F14] flex items-center justify-center text-[9px] font-bold text-white">AI</div>
+      <div class="w-6 h-6 rounded-full bg-gradient-to-tr from-emerald-500 to-teal-600 border-2 border-[#0B0F14] flex items-center justify-center text-[9px] font-bold text-white">OP</div>
+      <div class="w-6 h-6 rounded-full bg-gradient-to-tr from-fuchsia-500 to-pink-600 border-2 border-[#0B0F14] flex items-center justify-center text-[9px] font-bold text-white">Z</div>
+    </div>
+  </button>
+
+  <!-- ==================== MOBILE BOTTOM NAVIGATION BAR ==================== -->
+  <nav class="md:hidden fixed bottom-0 left-0 right-0 z-40 h-12 border-t ig-border flex items-center justify-around px-2" style="background-color: var(--bg-primary);">
+    <button onclick="switchTab('services'); window.scrollTo({top:0, behavior:'smooth'})" class="p-2">
+      <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+        <path d="M9.005 16.545a2.997 2.997 0 0 1 2.997-2.997A2.997 2.997 0 0 1 15 16.545V22h7V11.543L12 2 2 11.543V22h7.005Z"/>
+      </svg>
+    </button>
+    <button onclick="switchTab('services'); document.getElementById('contentTabs').scrollIntoView({behavior:'smooth'})" class="p-2">
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+        <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+        <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+        <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+      </svg>
+    </button>
+    <button onclick="switchTab('reels'); document.getElementById('contentTabs').scrollIntoView({behavior:'smooth'})" class="p-2">
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <rect x="2" y="2" width="20" height="20" rx="5"/>
+        <path d="M10 8l6 4-6 4V8z" fill="currentColor" stroke="none"/>
+      </svg>
+    </button>
+    <button onclick="switchTab('blueprints'); document.getElementById('contentTabs').scrollIntoView({behavior:'smooth'})" class="p-2">
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/>
+      </svg>
+    </button>
+    <button onclick="openBookingModal('Mobile Strategy Call')" class="p-1.5">
+      <div class="w-6 h-6 rounded-full bg-gradient-to-tr from-[#0095F6] to-indigo-500 text-white text-[11px] font-bold flex items-center justify-center">Z</div>
+    </button>
+  </nav>
+
+  <!-- ==================== MODAL 1: INSTAGRAM SPLIT-VIEW POST DETAIL MODAL ==================== -->
+  <div id="postModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-3 sm:p-6" onclick="if(event.target === this) closePostModal()">
+    <div class="w-full max-w-4xl rounded-2xl overflow-hidden border ig-border shadow-2xl flex flex-col md:flex-row max-h-[90vh]" style="background-color: var(--bg-elevated);">
+      
+      <!-- Left Visual Preview Panel -->
+      <div id="modalVisualSide" class="md:w-[54%] p-6 sm:p-8 flex flex-col justify-between relative overflow-hidden min-h-[270px] md:min-h-[480px] text-white">
+        <!-- Populated dynamically -->
+      </div>
+
+      <!-- Right Instagram Caption & Engagement Panel -->
+      <div class="md:w-[46%] flex flex-col justify-between border-t md:border-t-0 md:border-l ig-border max-h-[55vh] md:max-h-[85vh]">
+        <!-- Post Header -->
+        <div class="flex items-center justify-between px-4 py-3 border-b ig-border shrink-0">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-[#0095F6] to-indigo-500 flex items-center justify-center text-white font-bold text-xs">Z</div>
+            <div>
+              <div class="flex items-center gap-1">
+                <span class="text-xs font-bold">zeliok.ai</span>
+                <svg class="w-3.5 h-3.5 text-[#0095F6]" viewBox="0 0 40 40" fill="currentColor">
+                  <path d="M19.998 3.094 14.638 0l-2.972 5.15H5.432v6.354L0 14.64 3.094 20 0 25.359l5.432 3.137v5.905h5.975L14.638 40l5.36-3.094L25.358 40l3.232-5.6h6.162v-6.01L40 25.359 36.905 20 40 14.641l-5.248-3.03v-6.46h-6.419L25.358 0l-5.36 3.094Zm7.415 11.225 2.254 2.287-11.43 11.5-6.835-6.93 2.244-2.258 4.587 4.581 9.18-9.18Z"/>
+                </svg>
+              </div>
+              <p id="modalLocationTag" class="text-[11px] ig-text-muted">Production SLA • Outcome Guaranteed</p>
+            </div>
+          </div>
+          <button onclick="closePostModal()" class="p-1.5 rounded-lg ig-surface text-xs font-bold">✕</button>
+        </div>
+
+        <!-- Scrollable Caption Body (Problem -> Solution -> Guaranteed Deliverable) -->
+        <div id="modalCaptionBody" class="p-4 overflow-y-auto space-y-3.5 text-xs sm:text-[13px] leading-relaxed flex-1">
+          <!-- Populated dynamically -->
+        </div>
+
+        <!-- Action Bar + Direct CTA -->
+        <div class="p-4 border-t ig-border space-y-3 shrink-0" style="background-color: var(--bg-primary);">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-4">
+              <button id="modalLikeBtn" onclick="toggleCurrentLike()" class="hover:opacity-75 transition-transform active:scale-125">
+                <svg id="modalHeartIcon" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+                </svg>
+              </button>
+              <button onclick="requestCurrentService()" class="hover:opacity-75">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+                </svg>
+              </button>
+              <button onclick="copyServiceLink()" class="hover:opacity-75" title="Copy service link">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/>
+                </svg>
+              </button>
+            </div>
+
+            <button id="modalSaveBtn" onclick="toggleCurrentSave()" class="hover:opacity-75">
+              <svg id="modalBookmarkIcon" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/>
+              </svg>
+            </button>
+          </div>
+
+          <div class="flex items-center justify-between text-xs">
+            <span id="modalLikesCount" class="font-semibold">342 teams bookmarked this</span>
+            <span id="modalTimelineBadge" class="font-mono text-[11px] text-emerald-500 font-semibold">14 Days to Prod</span>
+          </div>
+
+          <button onclick="requestCurrentService()" class="w-full py-2.5 px-4 rounded-xl bg-[#0095F6] hover:bg-[#1877F2] text-white font-semibold text-xs sm:text-sm transition-all shadow-sm">
+            Request This Result →
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: INTERACTIVE STORY HIGHLIGHTS VIEWER ==================== -->
+  <div id="storyModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/90 backdrop-blur-md p-3" onclick="if(event.target === this) closeStoryModal()">
+    <div class="w-full max-w-[390px] h-[640px] max-h-[88vh] rounded-3xl overflow-hidden relative flex flex-col justify-between p-5 text-white shadow-2xl border border-white/15 bg-gradient-to-b from-slate-900 via-[#0F172A] to-black">
+      
+      <!-- Top Progress Bars & Header -->
+      <div class="z-10">
+        <div id="storyProgressBars" class="grid grid-cols-6 gap-1.5 mb-3">
+          <!-- Bars injected dynamically -->
+        </div>
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-full bg-[#0095F6] flex items-center justify-center font-bold text-xs">Z</div>
+            <div>
+              <p class="text-xs font-bold flex items-center gap-1">zeliok.ai <span class="text-white/60 font-normal">• Highlight</span></p>
+              <p id="storyCategoryLabel" class="text-[11px] text-sky-300 font-mono">AI Agents</p>
+            </div>
+          </div>
+          <button onclick="closeStoryModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-sm">✕</button>
+        </div>
+      </div>
+
+      <!-- Story Center Content -->
+      <div id="storyBody" class="z-10 my-auto space-y-4">
+        <!-- Injected dynamically -->
+      </div>
+
+      <!-- Tap Zones for Prev / Next -->
+      <div class="absolute inset-y-16 left-0 w-1/3 z-0 cursor-pointer" onclick="prevStory()"></div>
+      <div class="absolute inset-y-16 right-0 w-2/3 z-0 cursor-pointer" onclick="nextStory()"></div>
+
+      <!-- Bottom Quick Reply CTA -->
+      <div class="z-10 flex items-center gap-2 pt-3">
+        <button onclick="closeStoryModal(); openBookingModal(document.getElementById('storyCategoryLabel').innerText + ' Inquiry')" class="flex-1 py-2.5 px-4 rounded-full bg-white text-slate-950 font-semibold text-xs hover:bg-white/90 transition-all">
+          Deploy This Outcome →
+        </button>
+        <button onclick="nextStory()" class="px-3.5 py-2.5 rounded-full bg-white/15 hover:bg-white/25 text-xs font-semibold">
+          Next ›
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: STRATEGY CALL / DIRECT MESSAGE DRAWER ==================== -->
+  <div id="bookingModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4" onclick="if(event.target === this) closeBookingModal()">
+    <div class="w-full max-w-md rounded-2xl border ig-border shadow-2xl overflow-hidden" style="background-color: var(--bg-elevated);">
+      <div class="flex items-center justify-between px-5 py-4 border-b ig-border">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-[#0095F6] to-indigo-500 flex items-center justify-center text-white font-bold text-xs">Z</div>
+          <div>
+            <h3 class="font-bold text-sm">Direct Message • ZELIOK</h3>
+            <p class="text-[11px] text-emerald-500 font-medium">● Typically replies with architecture scope in &lt; 2 hrs</p>
+          </div>
+        </div>
+        <button onclick="closeBookingModal()" class="p-1.5 rounded-lg ig-surface text-xs font-bold">✕</button>
+      </div>
+
+      <form id="bookingForm" onsubmit="submitBooking(event)" class="p-5 space-y-4">
+        <div class="p-3 rounded-xl ig-surface text-xs leading-relaxed">
+          <span class="font-semibold text-[#0095F6]">Zero-Fluff Guarantee:</span> Tell us the operational bottleneck or product you want shipped. We'll respond with a fixed-outcome RaaS roadmap.
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold mb-1.5">Selected Outcome / Service</label>
+          <select id="bookingServiceSelect" class="w-full px-3.5 py-2.5 rounded-xl border ig-border text-xs sm:text-sm focus:outline-none focus:border-[#0095F6]" style="background-color: var(--bg-primary);">
+            <option value="General RaaS Discovery">General RaaS Discovery</option>
+            <option value="Free AI Bottleneck Audit">Free AI Bottleneck Audit (zeliok.ai/audit)</option>
+            <option value="Autonomous AI Agents">01. Autonomous AI Agents</option>
+            <option value="Production RAG & Enterprise Search">02. Production RAG &amp; Enterprise Search</option>
+            <option value="Custom Vertical Micro-SaaS">03. Custom Vertical Micro-SaaS</option>
+            <option value="High-Conversion Web & Portals">04. High-Conversion Web &amp; Portals</option>
+            <option value="Clinic & Healthcare Automation">05. Clinic &amp; Healthcare Automation</option>
+            <option value="Real Estate & PropTech Engines">06. Real Estate &amp; PropTech Engines</option>
+            <option value="Voice AI & Real-Time Transcription">07. Voice AI &amp; Real-Time Transcription</option>
+            <option value="Legacy Ops to Cloud Modernization">08. Legacy Ops to Cloud Modernization</option>
+            <option value="Outcome-Based Growth & AI Audits">09. Outcome-Based Growth &amp; AI Audits</option>
+          </select>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1.5">Your Name</label>
+            <input type="text" required placeholder="Alex Rivera" class="w-full px-3.5 py-2.5 rounded-xl border ig-border text-xs sm:text-sm focus:outline-none focus:border-[#0095F6]" style="background-color: var(--bg-primary);" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1.5">Work Email</label>
+            <input type="email" required placeholder="alex@company.com" class="w-full px-3.5 py-2.5 rounded-xl border ig-border text-xs sm:text-sm focus:outline-none focus:border-[#0095F6]" style="background-color: var(--bg-primary);" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold mb-1.5">Target Metric / Bottleneck</label>
+          <textarea rows="3" required placeholder="e.g., Cut L1 support ticket resolution time by 70% or ship our MVP SaaS in 21 days..." class="w-full px-3.5 py-2.5 rounded-xl border ig-border text-xs sm:text-sm focus:outline-none focus:border-[#0095F6]" style="background-color: var(--bg-primary);"></textarea>
+        </div>
+
+        <button type="submit" class="w-full py-3 rounded-xl bg-[#0095F6] hover:bg-[#1877F2] text-white font-semibold text-sm transition-all shadow-md">
+          Send Scope &amp; Book Strategy Call
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast" class="fixed bottom-16 md:bottom-6 left-1/2 -translate-x-1/2 z-[60] hidden items-center gap-2.5 px-4 py-2.5 rounded-full bg-slate-900 text-white text-xs font-medium shadow-2xl border border-white/15">
+    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+    <span id="toastMessage">Action completed</span>
+  </div>
+
+  <!-- ==================== APPLICATION LOGIC ==================== -->
+  <script>
+    // 1. LIVE NOTE QUOTES (CYCLING ON CLICK)
+    const notes = [
+      "Shipping ROI, not just code ⚡️",
+      "Zero hourly billing. Pure KPIs 🎯",
+      "40+ AI systems live in prod 🚀",
+      "14-day MVP & Agent sprints 🛠️"
+    ];
+    let noteIndex = 0;
+    function cycleNote() {
+      noteIndex = (noteIndex + 1) % notes.length;
+      document.getElementById('noteText').textContent = notes[noteIndex];
+    }
+
+    // 2. THEME TOGGLE (DARK DEFAULT -> LIGHT MODE)
+    function toggleTheme() {
+      const html = document.documentElement;
+      const isDark = html.classList.toggle('dark');
+      updateThemeUI(isDark);
+      showToast(isDark ? 'Switched to Instagram Dark Mode' : 'Switched to Instagram Light Mode');
+    }
+
+    function updateThemeUI(isDark) {
+      const desktopIcon = document.getElementById('desktopThemeIcon');
+      const desktopLabel = document.getElementById('desktopThemeLabel');
+      const mobileIcon = document.getElementById('mobileThemeIcon');
+      const knob = document.getElementById('themeSwitchKnob');
+
+      if (isDark) {
+        if (desktopIcon) desktopIcon.textContent = '🌙';
+        if (desktopLabel) desktopLabel.textContent = 'Dark Mode';
+        if (mobileIcon) mobileIcon.textContent = '☀️';
+        if (knob) knob.classList.add('translate-x-4');
+      } else {
+        if (desktopIcon) desktopIcon.textContent = '☀️';
+        if (desktopLabel) desktopLabel.textContent = 'Light Mode';
+        if (mobileIcon) mobileIcon.textContent = '🌙';
+        if (knob) knob.classList.remove('translate-x-4');
+      }
+    }
+
+    // 3. STORY HIGHLIGHTS DATA
+    const highlights = [
+      {
+        title: "AI Agents",
+        emoji: "🤖",
+        metric: "78% Ticket Deflection",
+        headline: "Autonomous Ops & Support Swarms",
+        detail: "Multi-agent tool-calling workflows connected to Stripe, HubSpot & PostgreSQL that resolve issues without human handoffs.",
+        deliverable: "Live in 14 Days • 4.6x ROI"
+      },
+      {
+        title: "RAG Systems",
+        emoji: "🧠",
+        metric: "99.2% Citation Accuracy",
+        headline: "Zero-Hallucination Enterprise Search",
+        detail: "Hybrid vector + BM25 reranked retrieval over 500k+ internal PDFs, Notion docs, and SQL schemas with strict RBAC.",
+        deliverable: "Sub-600ms Latency"
+      },
+      {
+        title: "Vertical SaaS",
+        emoji: "🚀",
+        metric: "0 → First $10k MRR",
+        headline: "Full-Stack Niche Micro-SaaS",
+        detail: "Multi-tenant auth, Stripe billing, AI core engine, and responsive UI engineered from zero to paying customers.",
+        deliverable: "21-Day Launch Sprint"
+      },
+      {
+        title: "Web & Apps",
+        emoji: "⚡",
+        metric: "+64% Conversion Lift",
+        headline: "High-Velocity Web & Client Portals",
+        detail: "99+ Lighthouse performance, programmatic SEO architecture, and real-time client dashboards.",
+        deliverable: "Edge-Deployed Globally"
+      },
+      {
+        title: "Workflows",
+        emoji: "⚙️",
+        metric: "120+ Hrs Saved / Mo",
+        headline: "Healthcare & PropTech Automation",
+        detail: "Automated EMR intake, AI receptionists, and real-time voice transcription pipelines.",
+        deliverable: "HIPAA & SOC2 Ready"
+      },
+      {
+        title: "Client ROI",
+        emoji: "📈",
+        metric: "$2.4M+ Client Value",
+        headline: "Outcome-Aligned RaaS Telemetry",
+        detail: "Every ZELIOK engagement ships with a live ROI tracker measuring hours saved and revenue unlocked.",
+        deliverable: "100% Milestone-Backed"
+      }
+    ];
+
+    // 4. 9 CORE SERVICES DATA (INSTAGRAM POSTS)
+    const services = [
+      {
+        id: 1,
+        pinned: true,
+        title: "Autonomous AI Agents",
+        shortTag: "MULTI-AGENT OPS",
+        roiBadge: "4.6x ROI • 14 Days",
+        likes: 418,
+        timeline: "14 Days to Prod",
+        gradient: "from-sky-600 via-blue-700 to-indigo-950",
+        accent: "#38BDF8",
+        problem: "Support and operations teams drowning in repetitive L1/L2 tickets, manual CRM updates, and slow lead routing.",
+        solution: "We engineer deterministic, tool-calling AI agent swarms integrated directly into Slack, HubSpot, Zendesk, and your internal APIs with human-in-the-loop guardrails.",
+        deliverable: "Production multi-agent orchestrator + live accuracy telemetry + 70%+ ticket automation SLA.",
+        stack: ["#LangGraph", "#MCP", "#ToolCalling", "#RaaS"],
+        svgArt: `
+          <svg class="w-16 h-16 sm:w-20 sm:h-20 text-sky-300" viewBox="0 0 80 80" fill="none">
+            <circle cx="40" cy="40" r="12" stroke="currentColor" stroke-width="2.5" fill="rgba(56,189,248,0.15)"/>
+            <circle cx="40" cy="14" r="6" fill="currentColor"/>
+            <circle cx="64" cy="54" r="6" fill="#818CF8"/>
+            <circle cx="16" cy="54" r="6" fill="#34D399"/>
+            <path d="M40 20V28M58 50L50 45M22 50L30 45" stroke="currentColor" stroke-width="2" stroke-dasharray="3 3"/>
+          </svg>`
+      },
+      {
+        id: 2,
+        pinned: true,
+        title: "Production RAG & Enterprise Search",
+        shortTag: "ZERO HALLUCINATION",
+        roiBadge: "99.2% Precision • 12 Days",
+        likes: 389,
+        timeline: "12 Days to Prod",
+        gradient: "from-indigo-600 via-violet-800 to-slate-950",
+        accent: "#A78BFA",
+        problem: "Generic chatbots hallucinate answers and fail on complex SOPs, financial PDFs, or permission-restricted company data.",
+        solution: "Hybrid semantic + keyword vector indexing with cross-encoder reranking, inline source citations, and role-based document access control.",
+        deliverable: "Sub-600ms private knowledge engine with clickable page-level citations and evaluation suite.",
+        stack: ["#HybridRAG", "#pgvector", "#Rerank", "#EnterpriseAI"],
+        svgArt: `
+          <svg class="w-16 h-16 sm:w-20 sm:h-20 text-violet-300" viewBox="0 0 80 80" fill="none">
+            <rect x="16" y="16" width="48" height="12" rx="4" stroke="currentColor" stroke-width="2.2" fill="rgba(167,139,250,0.15)"/>
+            <rect x="16" y="34" width="48" height="12" rx="4" stroke="currentColor" stroke-width="2.2"/>
+            <rect x="16" y="52" width="32" height="12" rx="4" stroke="#38BDF8" stroke-width="2.2" fill="rgba(56,189,248,0.2)"/>
+            <circle cx="58" cy="58" r="6" stroke="#34D399" stroke-width="2.5"/>
+          </svg>`
+      },
+      {
+        id: 3,
+        pinned: true,
+        title: "Custom Vertical Micro-SaaS",
+        shortTag: "0 → REVENUE MVP",
+        roiBadge: "21-Day Launch • Full IP",
+        likes: 512,
+        timeline: "21 Days to Prod",
+        gradient: "from-emerald-600 via-teal-800 to-slate-950",
+        accent: "#34D399",
+        problem: "Founders and operators losing months and $80k+ to bloated dev shops before validating a single paying customer.",
+        solution: "End-to-end multi-tenant SaaS architecture with auth, Stripe subscriptions, AI workflows, and crisp responsive UI shipped in 3 weeks.",
+        deliverable: "Complete production codebase, automated CI/CD, Stripe billing hooks & analytics dashboard.",
+        stack: ["#VerticalSaaS", "#NextJS", "#Stripe", "#ZeroToOne"],
+        svgArt: `
+          <svg class="w-16 h-16 sm:w-20 sm:h-20 text-emerald-300" viewBox="0 0 80 80" fill="none">
+            <rect x="14" y="18" width="52" height="44" rx="7" stroke="currentColor" stroke-width="2.2" fill="rgba(52,211,153,0.12)"/>
+            <path d="M14 29H66" stroke="currentColor" stroke-width="2"/>
+            <path d="M24 50L34 40L42 46L56 34" stroke="#38BDF8" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>`
+      },
+      {
+        id: 4,
+        pinned: false,
+        title: "High-Conversion Web & Portals",
+        shortTag: "GROWTH INFRASTRUCTURE",
+        roiBadge: "+64% Lead Lift • 10 Days",
+        likes: 274,
+        timeline: "10 Days to Prod",
+        gradient: "from-blue-600 via-cyan-800 to-slate-950",
+        accent: "#22D3EE",
+        problem: "Slow template websites that leak high-intent enterprise traffic and fail technical SEO benchmarks.",
+        solution: "Sub-second edge-rendered marketing engines and interactive customer portals engineered around conversion psychology.",
+        deliverable: "99+ Lighthouse score web platform, interactive ROI calculators & CRM lead capture.",
+        stack: ["#ConversionUI", "#EdgeWeb", "#TechnicalSEO", "#Portals"],
+        svgArt: `
+          <svg class="w-16 h-16 sm:w-20 sm:h-20 text-cyan-300" viewBox="0 0 80 80" fill="none">
+            <path d="M16 56L32 36L45 45L64 22" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M52 22H64V34" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>`
+      },
+      {
+        id: 5,
+        pinned: false,
+        title: "Clinic & Healthcare Automation",
+        shortTag: "MEDTECH & EMR AI",
+        roiBadge: "-68% No-Shows • 16 Days",
+        likes: 319,
+        timeline: "16 Days to Prod",
+        gradient: "from-rose-600 via-pink-800 to-slate-950",
+        accent: "#FB7185",
+        problem: "Front-desk staff overwhelmed by appointment calls, patient intake forms, and fragmented EMR follow-ups.",
+        solution: "24/7 AI patient receptionists, automated WhatsApp/SMS triage, and structured EMR clinical note synthesis.",
+        deliverable: "Automated booking & triage pipeline + encrypted patient intake portal.",
+        stack: ["#HealthTech", "#EMRSync", "#PatientAI", "#Automation"],
+        svgArt: `
+          <svg class="w-16 h-16 sm:w-20 sm:h-20 text-rose-300" viewBox="0 0 80 80" fill="none">
+            <rect x="33" y="16" width="14" height="48" rx="4" stroke="currentColor" stroke-width="2.2" fill="rgba(251,113,133,0.18)"/>
+            <rect x="16" y="33" width="48" height="14" rx="4" stroke="currentColor" stroke-width="2.2" fill="rgba(251,113,133,0.18)"/>
+          </svg>`
+      },
+      {
+        id: 6,
+        pinned: false,
+        title: "Real Estate & PropTech Engines",
+        shortTag: "DIRECT-TO-BUYER",
+        roiBadge: "3.4x Qualified Tours",
+        likes: 263,
+        timeline: "18 Days to Prod",
+        gradient: "from-amber-600 via-orange-800 to-slate-950",
+        accent: "#FBBF24",
+        problem: "Property portals cluttered with stale listings and unverified leads that waste broker closing hours.",
+        solution: "Direct-to-buyer discovery platforms with AI buyer qualification, instant site-visit scheduling, and geo-filtered inventory.",
+        deliverable: "Custom PropTech marketplace + automated WhatsApp/CRM buyer qualifier.",
+        stack: ["#PropTech", "#LeadEngine", "#GeoSearch", "#RealEstateAI"],
+        svgArt: `
+          <svg class="w-16 h-16 sm:w-20 sm:h-20 text-amber-300" viewBox="0 0 80 80" fill="none">
+            <path d="M16 38L40 18L64 38V62H16V38Z" stroke="currentColor" stroke-width="2.4" fill="rgba(251,191,36,0.14)"/>
+            <rect x="33" y="44" width="14" height="18" rx="2" stroke="currentColor" stroke-width="2"/>
+          </svg>`
+      },
+      {
+        id: 7,
+        pinned: false,
+        title: "Voice AI & Real-Time Transcription",
+        shortTag: "SUB-400MS VOICE",
+        roiBadge: "24/7 Inbound & Outbound",
+        likes: 356,
+        timeline: "14 Days to Prod",
+        gradient: "from-fuchsia-600 via-purple-800 to-slate-950",
+        accent: "#E879F9",
+        problem: "Missed inbound phone leads and manual call logging across multilingual customer support and sales desks.",
+        solution: "Ultra-low-latency streaming Voice AI agents and live speech-to-text pipelines with instant CRM action triggers.",
+        deliverable: "Telephony-integrated Voice AI agent + real-time transcript & sentiment webhook.",
+        stack: ["#VoiceAI", "#WebRTC", "#RealtimeASR", "#Telephony"],
+        svgArt: `
+          <svg class="w-16 h-16 sm:w-20 sm:h-20 text-fuchsia-300" viewBox="0 0 80 80" fill="none">
+            <path d="M20 40V32M28 48V24M36 56V18M44 46V28M52 52V22M60 42V32" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>
+          </svg>`
+      },
+      {
+        id: 8,
+        pinned: false,
+        title: "Legacy Ops to Cloud Modernization",
+        shortTag: "DOCKER & EDGE CLOUD",
+        roiBadge: "-52% Infra Bill • Zero Downtime",
+        likes: 231,
+        timeline: "15 Days to Prod",
+        gradient: "from-slate-600 via-zinc-800 to-neutral-950",
+        accent: "#94A3B8",
+        problem: "Fragile on-premise servers, bloated cloud bills, and slow deployment pipelines stalling product velocity.",
+        solution: "Containerized Docker microservices, Cloudflare edge caching, automated backups, and high-availability VPS/cloud migration.",
+        deliverable: "Zero-downtime migration + automated CI/CD + 40-60% cloud spend reduction.",
+        stack: ["#Docker", "#Cloudflare", "#Postgres", "#DevOps"],
+        svgArt: `
+          <svg class="w-16 h-16 sm:w-20 sm:h-20 text-slate-300" viewBox="0 0 80 80" fill="none">
+            <path d="M24 52H56C61.5 52 66 47.5 66 42C66 36.8 62 32.5 56.9 32.1C55.1 24.1 48 18 39.5 18C30.2 18 22.6 25.1 21.8 34.2C17.3 35.4 14 39.5 14 44.5C14 48.6 17.4 52 24 52Z" stroke="currentColor" stroke-width="2.4" fill="rgba(148,163,184,0.15)"/>
+          </svg>`
+      },
+      {
+        id: 9,
+        pinned: false,
+        title: "Outcome-Based Growth & AI Audits",
+        shortTag: "DIAGNOSTIC BLUEPRINT",
+        roiBadge: "Guaranteed ROI Roadmap",
+        likes: 295,
+        timeline: "5-Day Sprint",
+        gradient: "from-teal-600 via-emerald-800 to-slate-950",
+        accent: "#2DD4BF",
+        problem: "Leadership teams unsure where AI actually creates P&L leverage versus shiny-object distractions.",
+        solution: "Deep operational workflow audit mapping exact hours leaked, unit-cost savings, and ranked 30-60-90 day automation architecture.",
+        deliverable: "Executive ROI dossier + system architecture diagrams + fixed-price RaaS build quote.",
+        stack: ["#AIAudit", "#UnitEconomics", "#RaaSStrategy", "#ROI"],
+        svgArt: `
+          <svg class="w-16 h-16 sm:w-20 sm:h-20 text-teal-300" viewBox="0 0 80 80" fill="none">
+            <circle cx="36" cy="36" r="18" stroke="currentColor" stroke-width="2.6" fill="rgba(45,212,191,0.15)"/>
+            <path d="M49 49L64 64" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>
+            <path d="M29 36L34 41L44 31" stroke="#38BDF8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>`
+      }
+    ];
+
+    // 5. LIVE DEMOS / REELS DATA
+    const reels = [
+      {
+        tag: "CASE STUDY 01 // FINTECH OPS",
+        title: "Autonomous Tier-1 & Tier-2 Support Agent",
+        before: "14 hrs avg ticket resolution • 6 full-time agents",
+        after: "42 seconds resolution • 79% fully autonomous",
+        metric: "$184k / yr Saved",
+        gradient: "from-sky-900 via-slate-900 to-indigo-950",
+        serviceId: 1
+      },
+      {
+        tag: "CASE STUDY 02 // HEALTHCARE NETWORK",
+        title: "Multilingual AI Clinic Receptionist & EMR Triage",
+        before: "34% missed inbound calls • manual intake",
+        after: "100% instant call pickup • auto-EMR sync",
+        metric: "+41% Booked Visits",
+        gradient: "from-rose-950 via-slate-900 to-purple-950",
+        serviceId: 5
+      },
+      {
+        tag: "CASE STUDY 03 // B2B LEGAL & COMPLIANCE",
+        title: "Enterprise RAG over 320,000 Contract Clauses",
+        before: "4.5 hrs manual diligence per agreement",
+        after: "18 seconds with exact clause citations",
+        metric: "99.4% Audit Score",
+        gradient: "from-emerald-950 via-slate-900 to-teal-950",
+        serviceId: 2
+      }
+    ];
+
+    // State tracking for Likes & Saves
+    const likedPosts = new Set([1, 3]);
+    const savedPosts = new Set([1, 2]);
+    let activePostId = null;
+
+    // 6. RENDER HIGHLIGHTS
+    function renderHighlights() {
+      const container = document.getElementById('highlightsContainer');
+      container.innerHTML = highlights.map((h, idx) => `
+        <button onclick="openStoryModal(${idx})" class="flex flex-col items-center gap-2 shrink-0 group cursor-pointer focus:outline-none">
+          <div class="story-ring rounded-full p-[2.5px] group-hover:scale-105 transition-transform">
+            <div class="w-16 h-16 sm:w-[74px] sm:h-[74px] rounded-full p-[3px]" style="background-color: var(--bg-primary);">
+              <div class="w-full h-full rounded-full ig-surface flex items-center justify-center text-2xl sm:text-[28px]">
+                ${h.emoji}
+              </div>
+            </div>
+          </div>
+          <span class="text-xs font-medium tracking-tight max-w-[78px] truncate">${h.title}</span>
+        </button>
+      `).join('');
+    }
+
+    // 7. RENDER 3x3 SERVICES GRID
+    function renderServicesGrid() {
+      const grid = document.getElementById('servicesGrid');
+      grid.innerHTML = services.map((s) => `
+        <article onclick="openPostModal(${s.id})" class="group relative aspect-square rounded-md sm:rounded-xl overflow-hidden cursor-pointer border ig-border bg-gradient-to-br ${s.gradient} select-none">
+          <!-- Subtle Tech Grid Pattern -->
+          <div class="absolute inset-0 tech-grid-bg opacity-80"></div>
+
+          <!-- Pinned Icon (Top Right, matching screenshot) -->
+          ${s.pinned ? `
+            <div class="absolute top-2.5 right-2.5 z-10 text-white/90 drop-shadow" title="Pinned Flagship Service">
+              <svg class="w-4 h-4 sm:w-5 sm:h-5 rotate-45" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M16 3H8v2h1v6l-2 2v2h4v6l1 1 1-1v-6h4v-2l-2-2V5h1V3z"/>
+              </svg>
+            </div>
+          ` : ''}
+
+          <!-- Card Main Content -->
+          <div class="relative z-10 h-full p-3 sm:p-5 flex flex-col justify-between text-white">
+            <div class="flex items-center gap-1.5">
+              <span class="text-[9px] sm:text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-black/35 backdrop-blur-sm border border-white/15">
+                ${s.shortTag}
+              </span>
+            </div>
+
+            <div class="my-auto flex flex-col items-center text-center">
+              <div class="mb-2 sm:mb-3 transform group-hover:scale-110 transition-transform duration-300">
+                ${s.svgArt}
+              </div>
+              <h3 class="font-bold text-xs sm:text-base md:text-lg leading-tight tracking-tight drop-shadow-sm line-clamp-2">
+                ${s.title}
+              </h3>
+            </div>
+
+            <div class="hidden sm:flex items-center justify-between text-[11px] font-mono text-white/85 pt-2 border-t border-white/15">
+              <span>${s.roiBadge}</span>
+              <span>0${s.id}</span>
+            </div>
+          </div>
+
+          <!-- Instagram Hover Overlay -->
+          <div class="absolute inset-0 z-20 bg-black/65 opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex flex-col items-center justify-center p-4 text-white text-center">
+            <div class="flex items-center gap-5 font-bold text-sm sm:text-base mb-2">
+              <span class="flex items-center gap-1.5">
+                <svg class="w-5 h-5 text-[#FF3040]" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                </svg>
+                ${s.likes}
+              </span>
+              <span class="flex items-center gap-1.5">
+                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+                </svg>
+                SLA
+              </span>
+            </div>
+            <span class="text-xs font-mono text-sky-300 bg-white/10 px-2.5 py-1 rounded-full">
+              ${s.roiBadge}
+            </span>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    // 8. RENDER REELS / CASE STUDIES
+    function renderReels() {
+      const grid = document.getElementById('reelsGrid');
+      grid.innerHTML = reels.map((r) => `
+        <div onclick="openPostModal(${r.serviceId})" class="rounded-2xl overflow-hidden border ig-border bg-gradient-to-b ${r.gradient} text-white p-5 flex flex-col justify-between min-h-[340px] cursor-pointer hover:scale-[1.01] transition-transform relative">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-mono px-2.5 py-1 rounded-full bg-white/10 border border-white/15">${r.tag}</span>
+            <span class="w-8 h-8 rounded-full bg-white/15 flex items-center justify-center text-xs">▶</span>
+          </div>
+
+          <div class="my-4 space-y-3">
+            <h3 class="text-lg font-bold leading-snug">${r.title}</h3>
+            <div class="p-3 rounded-xl bg-black/35 border border-white/10 space-y-2 text-xs">
+              <div>
+                <span class="text-rose-400 font-mono text-[10px] uppercase block">Before ZELIOK</span>
+                <p class="text-white/80">${r.before}</p>
+              </div>
+              <div class="pt-2 border-t border-white/10">
+                <span class="text-emerald-400 font-mono text-[10px] uppercase block">After RaaS Deployment</span>
+                <p class="text-white font-medium">${r.after}</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between pt-3 border-t border-white/15">
+            <span class="font-mono text-sm font-bold text-sky-300">${r.metric}</span>
+            <span class="text-xs font-semibold underline">Inspect Architecture →</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // 9. TAB SWITCHER
+    function switchTab(tabName) {
+      const tabs = ['services', 'reels', 'blueprints'];
+      tabs.forEach((t) => {
+        const view = document.getElementById(`view-${t}`);
+        const btn = document.getElementById(`tab-${t}`);
+        if (t === tabName) {
+          view.classList.remove('hidden');
+          btn.classList.remove('border-transparent', 'ig-text-muted');
+          btn.classList.add('border-current');
+        } else {
+          view.classList.add('hidden');
+          btn.classList.add('border-transparent', 'ig-text-muted');
+          btn.classList.remove('border-current');
+        }
+      });
+    }
+
+    // 10. POST DETAIL MODAL LOGIC
+    function openPostModal(id) {
+      const s = services.find((item) => item.id === id);
+      if (!s) return;
+      activePostId = id;
+
+      const visualSide = document.getElementById('modalVisualSide');
+      visualSide.className = `md:w-[54%] p-6 sm:p-8 flex flex-col justify-between relative overflow-hidden min-h-[260px] md:min-h-[480px] text-white bg-gradient-to-br ${s.gradient}`;
+      visualSide.innerHTML = `
+        <div class="absolute inset-0 tech-grid-bg opacity-80"></div>
+        <div class="relative z-10 flex items-center justify-between">
+          <span class="text-[11px] font-mono uppercase tracking-wider px-2.5 py-1 rounded-md bg-black/40 border border-white/15">${s.shortTag}</span>
+          <span class="text-xs font-mono text-white/80">SERVICE #0${s.id}</span>
+        </div>
+
+        <div class="relative z-10 my-auto py-6 flex flex-col items-center text-center">
+          <div class="mb-4 scale-110">${s.svgArt}</div>
+          <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight mb-2">${s.title}</h2>
+          <span class="inline-block px-3 py-1 rounded-full bg-white/15 text-xs font-mono font-semibold text-sky-200">
+            ${s.roiBadge}
+          </span>
+        </div>
+
+        <div class="relative z-10 p-3.5 rounded-xl bg-black/40 backdrop-blur-md border border-white/15 text-xs">
+          <span class="text-[10px] font-mono uppercase text-emerald-400 block mb-1">Guaranteed Deliverable</span>
+          <p class="text-white/95 font-medium leading-relaxed">${s.deliverable}</p>
+        </div>
+      `;
+
+      document.getElementById('modalLocationTag').textContent = `${s.timeline} • Outcome Guaranteed`;
+      document.getElementById('modalTimelineBadge').textContent = s.timeline;
+
+      document.getElementById('modalCaptionBody').innerHTML = `
+        <div class="space-y-3">
+          <div>
+            <span class="font-bold mr-1.5">zeliok.ai</span>
+            <span class="font-semibold text-[#0095F6]">${s.title}</span>
+          </div>
+
+          <div class="p-3 rounded-xl ig-surface space-y-1">
+            <span class="text-[10px] font-mono uppercase tracking-wider text-rose-500 font-bold">01 // The Bottleneck</span>
+            <p class="ig-text-secondary">${s.problem}</p>
+          </div>
+
+          <div class="p-3 rounded-xl ig-surface space-y-1">
+            <span class="text-[10px] font-mono uppercase tracking-wider text-[#0095F6] font-bold">02 // ZELIOK RaaS Execution</span>
+            <p>${s.solution}</p>
+          </div>
+
+          <div class="p-3 rounded-xl border ig-border space-y-1">
+            <span class="text-[10px] font-mono uppercase tracking-wider text-emerald-500 font-bold">03 // Outcome Milestone</span>
+            <p class="font-medium">${s.deliverable}</p>
+          </div>
+
+          <div class="flex flex-wrap gap-1.5 pt-1">
+            ${s.stack.map(tag => `<span class="text-xs text-[#0095F6] font-medium">${tag}</span>`).join(' ')}
+          </div>
+        </div>
+      `;
+
+      syncPostModalIcons();
+      const modal = document.getElementById('postModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closePostModal() {
+      const modal = document.getElementById('postModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function syncPostModalIcons() {
+      const s = services.find((item) => item.id === activePostId);
+      if (!s) return;
+      const isLiked = likedPosts.has(s.id);
+      const isSaved = savedPosts.has(s.id);
+      const heart = document.getElementById('modalHeartIcon');
+      const bookmark = document.getElementById('modalBookmarkIcon');
+
+      if (isLiked) {
+        heart.setAttribute('fill', '#FF3040');
+        heart.setAttribute('stroke', '#FF3040');
+      } else {
+        heart.setAttribute('fill', 'none');
+        heart.setAttribute('stroke', 'currentColor');
+      }
+
+      if (isSaved) {
+        bookmark.setAttribute('fill', 'currentColor');
+      } else {
+        bookmark.setAttribute('fill', 'none');
+      }
+
+      const count = s.likes + (isLiked ? 1 : 0);
+      document.getElementById('modalLikesCount').textContent = `${count} teams bookmarked this`;
+    }
+
+    function toggleCurrentLike() {
+      if (!activePostId) return;
+      if (likedPosts.has(activePostId)) {
+        likedPosts.delete(activePostId);
+      } else {
+        likedPosts.add(activePostId);
+        document.getElementById('modalHeartIcon').classList.add('animate-heart');
+        setTimeout(() => document.getElementById('modalHeartIcon').classList.remove('animate-heart'), 400);
+      }
+      syncPostModalIcons();
+    }
+
+    function toggleCurrentSave() {
+      if (!activePostId) return;
+      if (savedPosts.has(activePostId)) {
+        savedPosts.delete(activePostId);
+        showToast('Removed from Saved Blueprints');
+      } else {
+        savedPosts.add(activePostId);
+        showToast('Saved to Blueprints');
+      }
+      syncPostModalIcons();
+    }
+
+    function requestCurrentService() {
+      const s = services.find((item) => item.id === activePostId);
+      closePostModal();
+      openBookingModal(s ? s.title : 'General RaaS Discovery');
+    }
+
+    function copyServiceLink() {
+      const tempInput = document.createElement('input');
+      tempInput.value = 'https://zeliok.ai/services';
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempInput);
+      showToast('Service link copied to clipboard');
+    }
+
+    // 11. STORY HIGHLIGHTS VIEWER LOGIC
+    let currentStoryIdx = 0;
+    let storyTimer = null;
+
+    function openStoryModal(idx) {
+      currentStoryIdx = idx;
+      renderStorySlide();
+      const modal = document.getElementById('storyModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeStoryModal() {
+      clearTimeout(storyTimer);
+      const modal = document.getElementById('storyModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function renderStorySlide() {
+      clearTimeout(storyTimer);
+      const item = highlights[currentStoryIdx];
+      document.getElementById('storyCategoryLabel').textContent = item.title;
+
+      const bars = document.getElementById('storyProgressBars');
+      bars.innerHTML = highlights.map((_, i) => `
+        <div class="h-1 rounded-full bg-white/25 overflow-hidden">
+          <div class="h-full bg-white ${i < currentStoryIdx ? 'w-full' : i === currentStoryIdx ? 'story-progress-active' : 'w-0'}"></div>
+        </div>
+      `).join('');
+
+      document.getElementById('storyBody').innerHTML = `
+        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 border border-white/15 text-xs font-mono text-emerald-300">
+          <span>●</span> ${item.metric}
+        </div>
+        <div class="text-4xl">${item.emoji}</div>
+        <h3 class="text-2xl font-extrabold leading-tight tracking-tight">${item.headline}</h3>
+        <p class="text-sm text-white/80 leading-relaxed">${item.detail}</p>
+        <div class="p-3.5 rounded-2xl bg-white/10 border border-white/15 text-xs font-mono text-sky-300">
+          SLA: ${item.deliverable}
+        </div>
+      `;
+
+      storyTimer = setTimeout(() => {
+        nextStory();
+      }, 5000);
+    }
+
+    function nextStory() {
+      if (currentStoryIdx < highlights.length - 1) {
+        currentStoryIdx++;
+        renderStorySlide();
+      } else {
+        closeStoryModal();
+      }
+    }
+
+    function prevStory() {
+      if (currentStoryIdx > 0) {
+        currentStoryIdx--;
+        renderStorySlide();
+      }
+    }
+
+    // 12. BOOKING / DIRECT MESSAGE MODAL
+    function openBookingModal(preselect = 'General RaaS Discovery') {
+      const select = document.getElementById('bookingServiceSelect');
+      for (let i = 0; i < select.options.length; i++) {
+        if (select.options[i].value === preselect) {
+          select.selectedIndex = i;
+          break;
+        }
+      }
+      const modal = document.getElementById('bookingModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeBookingModal() {
+      const modal = document.getElementById('bookingModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function submitBooking(e) {
+      e.preventDefault();
+      closeBookingModal();
+      e.target.reset();
+      showToast('Scope received! ZELIOK architects will reply within 2 hours.');
+    }
+
+    // 13. TOAST HELPER
+    let toastTimeout = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMessage').textContent = msg;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 3000);
+    }
+
+    // Keyboard Escape handler
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closePostModal();
+        closeStoryModal();
+        closeBookingModal();
+      }
+    });
+
+    // Initialize Page
+    window.addEventListener('DOMContentLoaded', () => {
+      renderHighlights();
+      renderServicesGrid();
+      renderReels();
+      updateThemeUI(document.documentElement.classList.contains('dark'));
+    });
+  </script>
+</body>
+</html>

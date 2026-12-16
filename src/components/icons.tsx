@@ -1,21 +1,15 @@
 import React from "react";
 import Image from "next/image";
 
-export function AppleIcon({ className = "w-4 h-4" }: { className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 170 170" fill="currentColor">
-      <path d="M150.37 130.25c-2.45 5.66-5.35 10.87-8.71 15.66-4.58 6.53-8.33 11.05-11.22 13.56-4.48 4.12-9.28 6.23-14.42 6.35-3.69 0-8.14-1.05-13.32-3.18-5.19-2.12-9.97-3.17-14.34-3.17-4.58 0-9.49 1.05-14.75 3.17-5.26 2.13-9.5 3.24-12.74 3.35-4.35.13-9.16-1.9-14.42-6.08-3.69-3.04-7.6-7.85-11.75-14.44-6.19-9.88-11.03-21.75-14.52-35.61-3.48-13.85-5.23-26.68-5.23-38.48 0-14.44 3.73-26.54 11.19-36.3 7.46-9.76 17.07-14.75 28.84-14.97 4.58 0 9.8 1.25 15.66 3.76 5.86 2.51 9.77 3.84 11.73 3.99 1.74-.15 5.76-1.5 12.06-4.07 6.3-2.58 11.83-3.72 16.59-3.43 12.91.65 23.23 5.48 30.98 14.51-11.3 6.84-16.82 16.48-16.56 28.91.26 9.77 4.07 17.88 11.43 24.34 7.36 6.46 16.03 10.15 26.01 11.07-2.39 7.4-5.26 14.99-8.61 22.77zM119.22 33.64c0-7.4 2.66-14.28 7.97-20.65 5.31-6.37 11.96-10.7 19.95-12.99.22 1.3.33 2.51.33 3.63 0 7.4-2.83 14.52-8.49 21.36-5.66 6.84-12.33 10.97-20.02 12.39-.44-1.3-.74-2.55-1.74-3.74z" />
-    </svg>
-  );
-}
-
 export function ZeliokLogo({
   className = "h-7 sm:h-8 w-auto",
-  alt = "Zeliok",
+  alt = "ZELIOK",
+  adaptive = true,
 }: {
   className?: string;
   textClassName?: string;
   alt?: string;
+  adaptive?: boolean;
 }) {
   return (
     <div className="flex items-center">
@@ -25,9 +19,36 @@ export function ZeliokLogo({
         width={175}
         height={70}
         priority
-        className={`object-contain ${className}`}
+        className={`object-contain ${adaptive ? "zeliok-wordmark-adaptive" : ""} ${className}`}
       />
     </div>
+  );
+}
+
+export function ZeliokMark({
+  className = "w-7 h-7",
+  alt = "ZELIOK Mark",
+}: {
+  className?: string;
+  alt?: string;
+}) {
+  return (
+    <Image
+      src="/favicon.png"
+      alt={alt}
+      width={64}
+      height={64}
+      priority
+      className={`object-contain ${className}`}
+    />
+  );
+}
+
+export function VerifiedBadge({ className = "w-4 h-4 text-[#0095F6]" }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 40 40" fill="currentColor" aria-label="Verified">
+      <path d="M19.998 3.094 14.638 0l-2.972 5.15H5.432v6.354L0 14.64 3.094 20 0 25.359l5.432 3.137v5.905h5.975L14.638 40l5.36-3.094L25.358 40l3.232-5.6h6.162v-6.01L40 25.359 36.905 20 40 14.641l-5.248-3.03v-6.46h-6.419L25.358 0l-5.36 3.094Zm7.415 11.225 2.254 2.287-11.43 11.5-6.835-6.93 2.244-2.258 4.587 4.581 9.18-9.18Z" />
+    </svg>
   );
 }
 
@@ -252,6 +273,88 @@ export function Icon({ name, className = "w-5 h-5" }: { name: string; className?
         <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
           <path d="M18 6 6 18" />
           <path d="m6 6 12 12" />
+        </svg>
+      );
+    case "home":
+      return (
+        <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M3 10.5 12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" />
+        </svg>
+      );
+    case "grid":
+      return (
+        <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <rect x="3" y="3" width="7" height="7" rx="1.5" />
+          <rect x="14" y="3" width="7" height="7" rx="1.5" />
+          <rect x="14" y="14" width="7" height="7" rx="1.5" />
+          <rect x="3" y="14" width="7" height="7" rx="1.5" />
+        </svg>
+      );
+    case "reels":
+      return (
+        <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <rect x="2" y="2" width="20" height="20" rx="5" />
+          <path d="M10 8l6 4-6 4V8z" fill="currentColor" stroke="none" />
+          <line x1="2" y1="7" x2="22" y2="7" />
+        </svg>
+      );
+    case "message":
+      return (
+        <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+        </svg>
+      );
+    case "bookmark":
+      return (
+        <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M5 5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-7-3.5L5 21V5z" />
+        </svg>
+      );
+    case "heart":
+      return (
+        <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M4.318 6.318a4.5 4.5 0 0 0 0 6.364L12 20.364l7.682-7.682a4.5 4.5 0 0 0-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 0 0-6.364 0z" />
+        </svg>
+      );
+    case "send":
+      return (
+        <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7z" />
+        </svg>
+      );
+    case "sun":
+      return (
+        <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+        </svg>
+      );
+    case "moon":
+      return (
+        <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+        </svg>
+      );
+    case "monitor":
+      return (
+        <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <rect width="20" height="14" x="2" y="3" rx="2" />
+          <line x1="8" x2="16" y1="21" y2="21" />
+          <line x1="12" x2="12" y1="17" y2="21" />
+        </svg>
+      );
+    case "book":
+      return (
+        <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
+        </svg>
+      );
+    case "info":
+      return (
+        <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <circle cx="12" cy="12" r="10" />
+          <path d="M12 16v-4" />
+          <path d="M12 8h.01" />
         </svg>
       );
     default:

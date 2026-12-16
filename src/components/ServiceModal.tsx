@@ -1,144 +1,296 @@
 "use client";
 
-import React, { useEffect } from "react";
+import React, { useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { ServiceCardData } from "@/data/website-data";
-import { Icon } from "./icons";
+import { Icon, VerifiedBadge, ZeliokMark } from "./icons";
+import { useNativeDialog } from "@/hooks/useNativeDialog";
 
 interface ServiceModalProps {
   card: ServiceCardData | null;
   onClose: () => void;
   onBookConsultation: (serviceTitle: string) => void;
+  isLiked?: boolean;
+  isSaved?: boolean;
+  onToggleLike?: (id: string) => void;
+  onToggleSave?: (id: string) => void;
+  onCopyLink?: (href: string) => void;
 }
 
 export function ServiceModal({
   card,
   onClose,
   onBookConsultation,
+  isLiked = false,
+  isSaved = false,
+  onToggleLike,
+  onToggleSave,
+  onCopyLink,
 }: ServiceModalProps) {
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    if (card) {
-      document.body.style.overflow = "hidden";
-      window.addEventListener("keydown", handleKeyDown);
-    }
-    return () => {
-      document.body.style.overflow = "unset";
-      window.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [card, onClose]);
+  const dialogRef = useNativeDialog(Boolean(card), onClose);
+  const [popHeart, setPopHeart] = useState(false);
 
-  if (!card) return null;
+  const handleHeartClick = () => {
+    if (!card || !onToggleLike) return;
+    if (!isLiked) {
+      setPopHeart(true);
+      setTimeout(() => setPopHeart(false), 380);
+    }
+    onToggleLike(card.id);
+  };
+
+  const likesCount = (card?.likes ?? 280) + (isLiked ? 1 : 0);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/80 backdrop-blur-md animate-in fade-in duration-200">
-      <div
-        className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto no-scrollbar bg-[#0d0d12] rounded-[32px] p-6 sm:p-9 shadow-2xl border border-white/10 text-white animate-in zoom-in-95 duration-200 shadow-orange-500/10"
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* Close button */}
-        <button
-          onClick={onClose}
-          className="absolute top-5 right-5 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-zinc-300 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
-          aria-label="Close modal"
-        >
-          <Icon name="x" className="w-4 h-4" />
-        </button>
-
-        {/* Modal Header */}
-        <div className="pr-10">
-          <span className="text-[11px] font-bold tracking-wider text-orange-400 uppercase block">
-            {card.badge}
-          </span>
-          <h3 className="text-2xl sm:text-3xl font-semibold tracking-tight text-white mt-1">
-            {card.title}
-          </h3>
-          <p className="text-sm font-medium text-zinc-400 mt-1.5">
-            {card.details.tagline}
-          </p>
-        </div>
-
-        {/* Hero image if present */}
-        {card.image && (
-          <div className="relative w-full h-44 sm:h-56 mt-5 rounded-2xl overflow-hidden border border-white/10 shadow-lg">
-            <Image
-              src={card.image}
-              alt={card.title}
-              fill
-              sizes="(max-width: 672px) 100vw, 672px"
-              className="object-cover"
-            />
-          </div>
-        )}
-
-        {/* Description */}
-        <div className="mt-5">
-          <h4 className="text-xs font-semibold text-zinc-400 uppercase tracking-wider">
-            Overview
-          </h4>
-          <p className="text-sm text-zinc-300 mt-1.5 leading-relaxed">
-            {card.details.description}
-          </p>
-        </div>
-
-        {/* Core Capabilities */}
-        <div className="mt-6">
-          <h4 className="text-xs font-semibold text-zinc-400 uppercase tracking-wider">
-            Capabilities Included
-          </h4>
-          <div className="mt-2.5 grid grid-cols-1 sm:grid-cols-2 gap-2">
-            {card.details.capabilities.map((cap, i) => (
-              <div
-                key={i}
-                className="flex items-start gap-2 p-2.5 rounded-xl bg-[#15151c] border border-white/5 text-xs font-medium text-zinc-200"
-              >
-                <div className="w-4 h-4 rounded-full bg-orange-500/10 text-orange-400 flex items-center justify-center shrink-0 mt-0.5">
-                  <Icon name="check" className="w-2.5 h-2.5" />
-                </div>
-                <span>{cap}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Tech Stack Pills */}
-        <div className="mt-6">
-          <h4 className="text-xs font-semibold text-zinc-400 uppercase tracking-wider">
-            Technology Foundation
-          </h4>
-          <div className="flex flex-wrap gap-1.5 mt-2">
-            {card.details.techStack.map((tech, i) => (
-              <span
-                key={i}
-                className="px-2.5 py-1 rounded-lg bg-[#15151c] border border-white/5 text-zinc-300 text-xs font-mono font-medium"
-              >
-                {tech}
-              </span>
-            ))}
-          </div>
-        </div>
-
-        {/* Deliverables & Timeline */}
-        <div className="mt-6 p-4 rounded-2xl bg-[#14141a] border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-          <div>
-            <span className="text-zinc-400 font-medium block">Expected Delivery Timeline:</span>
-            <span className="text-sm font-semibold text-white font-mono mt-0.5 block">
-              {card.details.typicalTimeline}
-            </span>
-          </div>
-          <button
-            onClick={() => {
-              onClose();
-              onBookConsultation(card.title);
-            }}
-            className="px-5 py-2.5 bg-gradient-to-r from-orange-500 via-amber-500 to-orange-600 hover:from-orange-400 hover:via-amber-400 hover:to-orange-500 text-white text-xs font-semibold rounded-full shadow-[0_0_20px_rgba(249,115,22,0.4)] transition-all active:scale-95 text-center shrink-0 cursor-pointer"
+    <dialog
+      ref={dialogRef}
+      closedby="any"
+      aria-labelledby={card ? "service-modal-title" : undefined}
+      className="w-full max-w-4xl rounded-2xl overflow-hidden shadow-2xl border ig-border ig-elevated ig-text-primary"
+    >
+      {card && (
+        <div className="flex flex-col md:flex-row max-h-[88dvh]">
+          {/* Left Visual Preview Panel (Instagram Post Visual) */}
+          <div
+            className={`md:w-[52%] p-6 sm:p-8 flex flex-col justify-between relative overflow-hidden min-h-[250px] md:min-h-[500px] text-white bg-gradient-to-br ${
+              card.gradient || "from-sky-600 via-blue-700 to-indigo-950"
+            }`}
           >
-            Discuss This Solution
-          </button>
+            {card.image && (
+              <>
+                <Image
+                  src={card.image}
+                  alt={card.title}
+                  fill
+                  sizes="(max-width: 768px) 100vw, 480px"
+                  className="object-cover object-center opacity-40"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/45 to-black/55" />
+              </>
+            )}
+            <div className="absolute inset-0 tech-grid-bg opacity-80 pointer-events-none" />
+
+            <div className="relative z-10 flex items-center justify-between gap-2">
+              <span className="text-[11px] font-mono uppercase tracking-wider px-2.5 py-1 rounded-md bg-black/45 border border-white/15">
+                {card.shortTag || card.badge}
+              </span>
+              {card.flagship && (
+                <span className="text-[10px] font-mono uppercase px-2.5 py-1 rounded-full bg-[#0095F6]/30 border border-[#0095F6]/50 text-sky-200 font-semibold">
+                  Flagship Pillar
+                </span>
+              )}
+            </div>
+
+            <div className="relative z-10 my-auto py-5 flex flex-col items-center text-center">
+              <h1
+                id="service-modal-title"
+                className="text-xl sm:text-2xl font-extrabold tracking-tight mb-2 drop-shadow-sm"
+              >
+                {card.title}
+              </h1>
+              <p className="text-xs sm:text-sm text-white/85 max-w-sm leading-relaxed mb-3">
+                {card.details.tagline}
+              </p>
+              <span className="inline-block px-3 py-1 rounded-full bg-white/15 border border-white/20 text-xs font-mono font-semibold text-sky-200">
+                {card.timelineBadge || card.details.typicalTimeline}
+              </span>
+            </div>
+
+            <div className="relative z-10 p-3.5 rounded-xl bg-black/45 backdrop-blur-md border border-white/15 text-xs">
+              <span className="text-[10px] font-mono uppercase text-emerald-400 block mb-1">
+                Key Deliverables
+              </span>
+              <ul className="space-y-1 text-white/95 font-medium">
+                {card.details.deliverables.slice(0, 3).map((del, i) => (
+                  <li key={i} className="flex items-start gap-1.5">
+                    <span className="text-sky-400">✓</span>
+                    <span>{del}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+
+          {/* Right Instagram Caption & Engagement Panel */}
+          <div className="md:w-[48%] flex flex-col justify-between border-t md:border-t-0 md:border-l ig-border max-h-[52dvh] md:max-h-[88dvh] ig-elevated">
+            {/* Post Header */}
+            <div className="flex items-center justify-between px-4 py-3 border-b ig-border shrink-0">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-full story-ring-zeliok p-[2px]">
+                  <div className="w-full h-full rounded-full ig-primary flex items-center justify-center p-1">
+                    <ZeliokMark className="w-5 h-5" />
+                  </div>
+                </div>
+                <div>
+                  <div className="flex items-center gap-1">
+                    <span className="text-xs font-bold">zeliok.ai</span>
+                    <VerifiedBadge className="w-3.5 h-3.5 text-[#0095F6]" />
+                  </div>
+                  <p className="text-[11px] ig-text-muted">
+                    {card.details.typicalTimeline}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={onClose}
+                className="p-1.5 rounded-lg ig-surface text-xs font-bold cursor-pointer"
+                aria-label="Close service post"
+              >
+                <Icon name="x" className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Scrollable Caption Body */}
+            <div className="p-4 overflow-y-auto space-y-3.5 text-xs sm:text-[13px] leading-relaxed flex-1">
+              <div>
+                <span className="font-bold mr-1.5">zeliok.ai</span>
+                <span className="font-semibold text-[#0095F6]">{card.badge}</span>
+              </div>
+
+              {card.problemSummary && (
+                <div className="p-3 rounded-xl ig-surface space-y-1">
+                  <span className="text-[10px] font-mono uppercase tracking-wider text-rose-500 font-bold block">
+                    01 // The Challenge
+                  </span>
+                  <p className="ig-text-secondary">{card.problemSummary}</p>
+                </div>
+              )}
+
+              <div className="p-3 rounded-xl ig-surface space-y-1">
+                <span className="text-[10px] font-mono uppercase tracking-wider text-[#0095F6] font-bold block">
+                  02 // ZELIOK Implementation
+                </span>
+                <p>{card.details.description}</p>
+              </div>
+
+              <div className="p-3 rounded-xl border ig-border space-y-2">
+                <span className="text-[10px] font-mono uppercase tracking-wider text-emerald-500 font-bold block">
+                  03 // Capabilities Included
+                </span>
+                <ul className="space-y-1.5">
+                  {card.details.capabilities.map((cap, idx) => (
+                    <li key={idx} className="flex items-start gap-2 text-xs">
+                      <Icon name="check" className="w-3.5 h-3.5 text-[#0095F6] shrink-0 mt-0.5" />
+                      <span>{cap}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="flex flex-wrap gap-1.5 pt-1">
+                {card.details.techStack.map((tech) => (
+                  <span
+                    key={tech}
+                    className="px-2 py-0.5 rounded-md ig-surface text-[11px] font-mono text-[#0095F6] font-medium"
+                  >
+                    #{tech.replace(/\s+/g, "")}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            {/* Action Bar + Direct CTA */}
+            <div className="p-4 border-t ig-border space-y-3 shrink-0 ig-primary">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-4">
+                  <button
+                    type="button"
+                    onClick={handleHeartClick}
+                    className="hover:opacity-75 transition-transform active:scale-125 cursor-pointer"
+                    aria-label={isLiked ? "Unlike service" : "Like service"}
+                  >
+                    <svg
+                      className={`w-6 h-6 ${popHeart ? "animate-heart" : ""}`}
+                      fill={isLiked ? "#FF3040" : "none"}
+                      stroke={isLiked ? "#FF3040" : "currentColor"}
+                      strokeWidth="2"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"
+                      />
+                    </svg>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onClose();
+                      onBookConsultation(card.title);
+                    }}
+                    className="hover:opacity-75 cursor-pointer"
+                    aria-label="Inquire about this service"
+                  >
+                    <Icon name="message" className="w-6 h-6" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onCopyLink?.(card.routeHref || "/services")}
+                    className="hover:opacity-75 cursor-pointer"
+                    title="Copy service link"
+                    aria-label="Copy service link"
+                  >
+                    <Icon name="send" className="w-6 h-6" />
+                  </button>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => onToggleSave?.(card.id)}
+                  className="hover:opacity-75 cursor-pointer"
+                  aria-label={isSaved ? "Remove from saved blueprints" : "Save blueprint"}
+                >
+                  <svg
+                    className="w-6 h-6"
+                    fill={isSaved ? "currentColor" : "none"}
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"
+                    />
+                  </svg>
+                </button>
+              </div>
+
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-semibold">{likesCount} teams bookmarked this</span>
+                <span className="font-mono text-[11px] text-emerald-500 font-semibold">
+                  {card.timelineBadge || "Turnkey Scope"}
+                </span>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClose();
+                    onBookConsultation(card.title);
+                  }}
+                  className="flex-1 py-2.5 px-4 rounded-xl bg-[#0095F6] hover:bg-[#1877F2] text-white font-semibold text-xs sm:text-sm transition-all shadow-sm cursor-pointer"
+                >
+                  Discuss This Solution →
+                </button>
+                {card.routeHref && (
+                  <Link
+                    href={card.routeHref}
+                    onClick={onClose}
+                    className="py-2.5 px-3.5 rounded-xl ig-surface font-semibold text-xs transition-all"
+                  >
+                    Full Page
+                  </Link>
+                )}
+              </div>
+            </div>
+          </div>
         </div>
-      </div>
-    </div>
+      )}
+    </dialog>
   );
 }

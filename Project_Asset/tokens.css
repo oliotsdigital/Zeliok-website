@@ -1,0 +1,59 @@
+/* ZELIOK Brand Design Tokens (v2.0 Dual-Theme Social Profile Design System) */
+
+:root {
+  color-scheme: light dark;
+
+  /* Light Mode Palette */
+  --bg-primary: #FFFFFF;
+  --bg-elevated: #FAFAFA;
+  --bg-surface: #EFEFEF;
+  --bg-surface-hover: #E2E4E8;
+  --border-color: #DBDBDB;
+  --text-primary: #0F1419;
+  --text-secondary: #536471;
+  --text-muted: #737373;
+  --note-bg: #FFFFFF;
+  --note-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+
+  /* Brand Accent Tokens */
+  --brand-blue: #0095F6;
+  --brand-blue-hover: #1877F2;
+  --brand-ember: #FF7A00;
+  --brand-verified: #0095F6;
+  --brand-heart: #FF3040;
+  --brand-success: #10B981;
+
+  /* Typography */
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Radii */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.5rem;
+  --radius-pill: 9999px;
+}
+
+html.dark {
+  color-scheme: dark;
+  --bg-primary: #0B0F14;
+  --bg-elevated: #12171E;
+  --bg-surface: #1D232C;
+  --bg-surface-hover: #28303C;
+  --border-color: #242B35;
+  --text-primary: #F5F7FA;
+  --text-secondary: #A8B1BD;
+  --text-muted: #717B88;
+  --note-bg: #222933;
+  --note-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+}
+
+/* Brand Gradient Accents */
+.story-ring {
+  background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+}
+
+.story-ring-zeliok {
+  background: linear-gradient(135deg, #0095F6 0%, #6366F1 45%, #EC4899 100%);
+}
