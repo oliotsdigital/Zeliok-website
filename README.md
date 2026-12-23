@@ -60,11 +60,31 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ---
 
+## Google Sheets Enquiry Integration
+
+Both the **Messages** chat window (`src/components/ConsultationModal.tsx`) and the **Contact** page (`src/app/contact/page.tsx`) submit enquiries via `src/lib/enquiries.ts` to a Google Apps Script Web App URL configured in `.env`.
+
+### Setup Steps
+1. Open your target Google Sheet → **Extensions → Apps Script**.
+2. Paste the contents of [`scripts/google-apps-script.js`](./scripts/google-apps-script.js) into `Code.gs` and save.
+3. Click **Deploy → New deployment → Web app**:
+   - **Execute as**: `Me`
+   - **Who has access**: `Anyone`
+4. Copy the generated `/exec` Web App URL into `.env` (already ignored by `.gitignore`):
+   ```env
+   NEXT_PUBLIC_GOOGLE_SHEETS_WEBHOOK_URL=https://script.google.com/macros/s/YOUR_DEPLOYMENT_ID/exec
+   ```
+5. Restart `npm run dev` (or re-run `npm run build` for static export) so Next.js bundles the updated environment variable.
+
+---
+
 ## Project Structure
 - `src/app/` — Next.js App Router pages (`/`, `/services`, `/solutions`, `/products`, `/agents`, `/automation`, `/software`, `/about`, `/insights`, `/contact`)
 - `src/components/` — Sidebar & mobile navigation (`Navbar.tsx`), `Footer.tsx`, native `<dialog>` modals (`ServiceModal.tsx`, `StoryModal.tsx`, `ConsultationModal.tsx`, `SolutionFinderDrawer.tsx`), and icons (`icons.tsx`)
-- `src/context/` — `ThemeContext.tsx` (Dark/Light mode persistence) & `ModalContext.tsx` (Modals, likes, bookmarks, and toast notifications)
+- `src/context/` — `ThemeContext.tsx` (System/Dark/Light mode persistence) & `ModalContext.tsx` (Modals, likes, bookmarks, and toast notifications)
+- `src/lib/enquiries.ts` — Shared client helper posting enquiries to Google Sheets
 - `src/data/website-data.ts` — Canonical ZELIOK services, Zelioverse products, story highlights, turnkey offerings, and insights data
+- `scripts/google-apps-script.js` — Google Apps Script receiver (`doPost`) for appending enquiries into Google Sheets
 - `public/` — Official ZELIOK logos (`zeliok-logo.png`, `favicon.png`) and product/hero imagery
 - `Project_Asset/` — Canonical ZELIOK brand identity kit (`logos/`, `images/`, `tokens.css`, `BRAND_IDENTITY.md`)
 - `backup/v1-obsidian-ember/` — Complete backup of **`v1.0 — Obsidian & Orange Dark Ember`**

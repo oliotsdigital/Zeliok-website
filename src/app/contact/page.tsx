@@ -3,6 +3,8 @@
 import React, { useState } from "react";
 import { Icon } from "@/components/icons";
 import { useModals } from "@/context/ModalContext";
+import { submitEnquiryToGoogleSheet } from "@/lib/enquiries";
+import { CONTACT_INFO } from "@/data/website-data";
 
 export default function ContactPage() {
   const { showToast } = useModals();
@@ -14,12 +16,37 @@ export default function ContactPage() {
   const [timeline, setTimeline] = useState("Within 2-4 weeks");
   const [needsNDA, setNeedsNDA] = useState(false);
   const [notes, setNotes] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
+    setSubmitError(null);
+    setIsSubmitting(true);
+
+    const result = await submitEnquiryToGoogleSheet({
+      source: "Contact Form",
+      name,
+      email,
+      company,
+      topic: scope,
+      timeline,
+      budget,
+      needsNDA,
+      message: notes || `Full inquiry for ${scope}`,
+    });
+
+    setIsSubmitting(false);
+
+    if (!result.ok) {
+      setSubmitError(result.error || "Unable to submit inquiry. Please try again.");
+      return;
+    }
+
     setSubmitted(true);
-    showToast("Architecture inquiry submitted! We will reply within 24 hours.");
+    showToast("Architecture inquiry saved! We will reply within 24 hours.");
   };
 
   return (
@@ -184,14 +211,23 @@ export default function ContactPage() {
               </div>
             </div>
 
-            <div className="pt-2">
+            <div className="pt-2 space-y-2.5">
+              {submitError && (
+                <div
+                  role="alert"
+                  className="p-3 rounded-xl border border-rose-500/30 bg-rose-500/10 text-xs text-rose-500 font-medium"
+                >
+                  {submitError}
+                </div>
+              )}
               <button
                 type="submit"
-                className="w-full py-3 rounded-xl bg-[#0095F6] hover:bg-[#1877F2] text-white font-semibold text-sm transition-all cursor-pointer"
+                disabled={isSubmitting}
+                className="w-full py-3 rounded-xl bg-[#0095F6] hover:bg-[#1877F2] disabled:opacity-60 text-white font-semibold text-sm transition-all cursor-pointer"
               >
-                Submit Architecture Inquiry
+                {isSubmitting ? "Submitting Inquiry..." : "Submit Architecture Inquiry"}
               </button>
-              <span className="text-[11px] ig-text-muted text-center block mt-2">
+              <span className="text-[11px] ig-text-muted text-center block">
                 Guaranteed response within 24 business hours from a senior solutions engineer.
               </span>
             </div>
@@ -222,6 +258,64 @@ export default function ContactPage() {
             </button>
           </div>
         )}
+      </section>
+
+      {/* Direct Contact Channels (From Official Brochure) */}
+      <section className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <a
+          href={`mailto:${CONTACT_INFO.email}`}
+          className="rounded-2xl border ig-border p-4 ig-elevated hover:border-[#0095F6] transition-colors flex items-start gap-3"
+        >
+          <div className="w-9 h-9 rounded-xl bg-[#0095F6]/15 text-[#0095F6] flex items-center justify-center shrink-0">
+            <Icon name="mail" className="w-4 h-4" />
+          </div>
+          <div className="min-w-0">
+            <span className="text-[10px] font-mono font-bold text-[#0095F6] uppercase block">
+              Email
+            </span>
+            <span className="text-xs font-semibold break-all">{CONTACT_INFO.email}</span>
+          </div>
+        </a>
+
+        <div className="rounded-2xl border ig-border p-4 ig-elevated flex items-start gap-3">
+          <div className="w-9 h-9 rounded-xl bg-[#0095F6]/15 text-[#0095F6] flex items-center justify-center shrink-0">
+            <Icon name="phone" className="w-4 h-4" />
+          </div>
+          <div className="min-w-0">
+            <span className="text-[10px] font-mono font-bold text-[#0095F6] uppercase block">
+              Phone / WhatsApp
+            </span>
+            <div className="flex flex-col text-xs font-semibold gap-0.5 mt-0.5">
+              {CONTACT_INFO.phones.map((phone) => (
+                <a
+                  key={phone}
+                  href={`tel:${phone.replace(/[^+\d]/g, "")}`}
+                  className="hover:text-[#0095F6]"
+                >
+                  {phone}
+                </a>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <a
+          href={CONTACT_INFO.whatsappUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="rounded-2xl border ig-border p-4 ig-elevated hover:border-[#0095F6] transition-colors flex items-start gap-3"
+        >
+          <div className="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center shrink-0">
+            <Icon name="message" className="w-4 h-4" />
+          </div>
+          <div className="min-w-0">
+            <span className="text-[10px] font-mono font-bold text-emerald-500 uppercase block">
+              WhatsApp &amp; Web
+            </span>
+            <span className="text-xs font-semibold block">Chat on WhatsApp</span>
+            <span className="text-[11px] ig-text-muted">{CONTACT_INFO.websiteDisplay}</span>
+          </div>
+        </a>
       </section>
 
       <section className="text-center text-xs ig-text-muted">

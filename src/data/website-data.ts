@@ -140,6 +140,15 @@ export const ZELIOVERSE_PRODUCTS: ZelioverseProduct[] = [
   },
 ];
 
+export const CONTACT_INFO = {
+  website: "https://zeliok.cloud/",
+  websiteDisplay: "zeliok.cloud",
+  email: "office.zeliok@gmail.com",
+  phones: ["+91-7387598037", "+91-9022291538"],
+  whatsappUrl: "https://wa.me/917387598037",
+  clinicBrochurePath: "/docs/zeliok-clinic-growth-brochure.pdf",
+};
+
 export const BRAND_INFO = {
   name: "ZELIOK",
   handle: "zeliok.ai",

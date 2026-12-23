@@ -4,6 +4,8 @@ import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Icon, VerifiedBadge, ZeliokMark } from "./icons";
+import { submitEnquiryToGoogleSheet } from "@/lib/enquiries";
+import { CONTACT_INFO } from "@/data/website-data";
 
 interface ConsultationModalProps {
   isOpen: boolean;
@@ -50,6 +52,8 @@ export function ConsultationModal({
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [company, setCompany] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
 
   const threadEndRef = useRef<HTMLDivElement>(null);
@@ -104,8 +108,33 @@ export function ConsultationModal({
     appendUserMessage(`Interested in: ${topic}`);
   };
 
-  const handleSubmitContact = (e: React.FormEvent) => {
+  const handleSubmitContact = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
+    setSubmitError(null);
+    setIsSubmitting(true);
+
+    const userNotes = messages
+      .filter((m) => m.sender === "user")
+      .map((m) => m.text)
+      .join(" | ");
+
+    const result = await submitEnquiryToGoogleSheet({
+      source: "Messages Chat",
+      name,
+      email,
+      company,
+      topic: activeTopic,
+      message: userNotes || `Direct chat inquiry for ${activeTopic}`,
+    });
+
+    setIsSubmitting(false);
+
+    if (!result.ok) {
+      setSubmitError(result.error || "Unable to send inquiry. Please try again.");
+      return;
+    }
+
     const now = getNowLabel();
     setSubmitted(true);
     setMessages((prev) => [
@@ -122,6 +151,7 @@ export function ConsultationModal({
 
   const handleReset = () => {
     setSubmitted(false);
+    setSubmitError(null);
     setName("");
     setEmail("");
     setCompany("");
@@ -198,10 +228,30 @@ export function ConsultationModal({
         </div>
       </header>
 
-      {/* Active Topic Pill */}
+      {/* Active Topic Pill & Direct Reach */}
       <div className="px-4 py-2 border-b ig-border ig-elevated flex items-center justify-between gap-2 text-[11px] shrink-0">
-        <span className="ig-text-muted font-mono uppercase">Scope:</span>
-        <span className="font-semibold text-[#0095F6] truncate">{activeTopic}</span>
+        <div className="flex items-center gap-1.5 min-w-0">
+          <span className="ig-text-muted font-mono uppercase shrink-0">Scope:</span>
+          <span className="font-semibold text-[#0095F6] truncate">{activeTopic}</span>
+        </div>
+        <div className="flex items-center gap-2 shrink-0">
+          <a
+            href={`tel:${CONTACT_INFO.phones[0].replace(/[^+\d]/g, "")}`}
+            className="ig-text-secondary hover:text-[#0095F6] inline-flex items-center gap-1"
+            title={CONTACT_INFO.phones.join(" | ")}
+          >
+            <Icon name="phone" className="w-3 h-3" />
+            <span className="hidden sm:inline">{CONTACT_INFO.phones[0]}</span>
+          </a>
+          <a
+            href={`mailto:${CONTACT_INFO.email}`}
+            className="ig-text-secondary hover:text-[#0095F6] inline-flex items-center"
+            title={CONTACT_INFO.email}
+            aria-label={`Email ${CONTACT_INFO.email}`}
+          >
+            <Icon name="mail" className="w-3 h-3" />
+          </a>
+        </div>
       </div>
 
       {/* Scrollable Chat Thread */}
@@ -294,11 +344,17 @@ export function ConsultationModal({
               aria-label="Company or Organization"
               className="w-full px-3 py-2 rounded-xl border ig-border ig-elevated text-xs focus:outline-none focus:border-[#0095F6]"
             />
+            {submitError && (
+              <p role="alert" className="text-[11px] text-rose-500 font-medium leading-snug">
+                {submitError}
+              </p>
+            )}
             <button
               type="submit"
-              className="w-full py-2 rounded-xl bg-[#0095F6] hover:bg-[#1877F2] text-white text-xs font-semibold transition-colors cursor-pointer"
+              disabled={isSubmitting}
+              className="w-full py-2 rounded-xl bg-[#0095F6] hover:bg-[#1877F2] disabled:opacity-60 text-white text-xs font-semibold transition-colors cursor-pointer"
             >
-              Send Scope &amp; Request Reply →
+              {isSubmitting ? "Sending to ZELIOK..." : "Send Scope & Request Reply →"}
             </button>
           </form>
         ) : (

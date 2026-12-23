@@ -3,6 +3,8 @@
 import React from "react";
 import Image from "next/image";
 import { useModals } from "@/context/ModalContext";
+import { CONTACT_INFO } from "@/data/website-data";
+import { Icon } from "@/components/icons";
 
 const BRAND_PILLARS = [
   {
@@ -140,13 +142,29 @@ export default function AboutPage() {
           <p className="text-xs sm:text-sm ig-text-secondary mt-2 leading-relaxed">
             Our multidisciplinary engineering and consulting teams guide you at every step: evaluating models, auditing security, building custom agents, and training your team for long-term independence.
           </p>
-          <button
-            type="button"
-            onClick={() => openConsultation("1-on-1 Specialist Advisory")}
-            className="mt-5 px-5 py-2.5 rounded-xl bg-[#0095F6] hover:bg-[#1877F2] text-white text-xs font-semibold cursor-pointer"
-          >
-            Meet With an Architect →
-          </button>
+          <div className="mt-5 flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={() => openConsultation("1-on-1 Specialist Advisory")}
+              className="px-5 py-2.5 rounded-xl bg-[#0095F6] hover:bg-[#1877F2] text-white text-xs font-semibold cursor-pointer"
+            >
+              Meet With an Architect →
+            </button>
+            <a
+              href={`mailto:${CONTACT_INFO.email}`}
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl ig-surface text-xs font-semibold hover:text-[#0095F6]"
+            >
+              <Icon name="mail" className="w-3.5 h-3.5 text-[#0095F6]" />
+              <span>{CONTACT_INFO.email}</span>
+            </a>
+            <a
+              href={`tel:${CONTACT_INFO.phones[0].replace(/[^+\d]/g, "")}`}
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl ig-surface text-xs font-semibold hover:text-[#0095F6]"
+            >
+              <Icon name="phone" className="w-3.5 h-3.5 text-[#0095F6]" />
+              <span>{CONTACT_INFO.phones[0]}</span>
+            </a>
+          </div>
         </div>
       </section>
     </main>

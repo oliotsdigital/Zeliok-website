@@ -2,7 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { QUICK_LINKS } from "@/data/website-data";
+import { CONTACT_INFO, QUICK_LINKS } from "@/data/website-data";
 import { useModals } from "@/context/ModalContext";
 import { ZeliokLogo } from "./icons";
 
@@ -176,13 +176,27 @@ export function Footer() {
                 </Link>
               </li>
               <li>
+                <Link href="/clinics" className="hover:text-[#0095F6] hover:underline">
+                  Clinic Growth Brochure
+                </Link>
+              </li>
+              <li>
                 <Link href="/contact" className="hover:text-[#0095F6] hover:underline">
                   Contact Engineering
                 </Link>
               </li>
               <li>
-                <span className="ig-text-muted">India HQ · Global-First</span>
+                <a href={`mailto:${CONTACT_INFO.email}`} className="hover:text-[#0095F6] hover:underline break-all">
+                  {CONTACT_INFO.email}
+                </a>
               </li>
+              {CONTACT_INFO.phones.map((phone) => (
+                <li key={phone}>
+                  <a href={`tel:${phone.replace(/[^+\d]/g, "")}`} className="hover:text-[#0095F6] hover:underline">
+                    {phone}
+                  </a>
+                </li>
+              ))}
             </ul>
           </div>
         </div>
